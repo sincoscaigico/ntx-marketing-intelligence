@@ -362,7 +362,7 @@ def post_external_kag_predict(payload: KagPredictRequest) -> dict:
 @router.get(
     "/external/uci-lead-scoring",
     dependencies=[MARKETING_INTELLIGENCE_GUARD],
-    summary="Đối chứng mô hình chấm điểm Lead: UCI Bank Marketing (duration excluded, 0% PII)",
+    summary="Tham chiếu ngoại tuyến độc lập: UCI Bank Marketing (duration excluded, 0% PII; không dùng làm trọng số CRM)",
 )
 def get_external_uci_lead_scoring() -> dict:
     return {

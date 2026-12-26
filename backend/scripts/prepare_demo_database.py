@@ -6,6 +6,7 @@ and initializes CRM roles, 9 services, and demo accounts WITHOUT touching backen
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 import sys
 
@@ -41,15 +42,23 @@ def prepare_demo_db(target_db_path: Path = DEFAULT_DEMO_DB) -> dict:
             provision_controlled_demo_accounts(session, allow_demo_provisioning=True)
         return {
             "demo_database_path": str(resolved),
-            "alembic_revision": "0002_auth_and_crm (head)",
+            "alembic_revision": "head",
             **seed_info,
         }
     finally:
         engine.dispose()
 
 
-def main() -> int:
-    info = prepare_demo_db()
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Prepare an isolated SQLite demo database.")
+    parser.add_argument(
+        "--database",
+        type=Path,
+        default=DEFAULT_DEMO_DB,
+        help="Target SQLite file path (default: backend/demo_platform.db; use backend/local_demo.db to avoid protected paths).",
+    )
+    args = parser.parse_args(argv)
+    info = prepare_demo_db(args.database)
     print("=" * 72)
     print("ISOLATED DEMO DATABASE READY")
     print("=" * 72)
@@ -57,7 +66,10 @@ def main() -> int:
         print(f"  {k}: {v}")
     print("\nTo start Backend with this isolated demo database:")
     print(f'  $env:DATABASE_URL="sqlite:///{Path(info["demo_database_path"]).as_posix()}"')
-    print("  & .\\.venv-codex311\\Scripts\\python.exe -m uvicorn app.main:app --app-dir backend --port 8000")
+    print('  $env:MIP_JWT_SECRET_KEY="demo-local-session-secret-change-in-production-32chars"')
+    print('  $env:MIP_APP_ENV="development"')
+    print('  $env:MIP_REQUIRE_POSTGRESQL="0"')
+    print("  & .\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000")
     return 0
 
 

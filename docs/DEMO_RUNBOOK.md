@@ -11,7 +11,7 @@ Mọi lệnh bên dưới chạy từ thư mục gốc repository (`<REPO_ROOT>`
 - **Python:** `3.11+` trong môi trường ảo `.venv` (`pip install -r backend/requirements.txt`)
 - **Node.js:** `20+` & `npm` (cho `frontend/`)
 - **Cơ sở dữ liệu:**
-  - *Chế độ nhanh (SQLite demo cô lập):* `backend/demo_platform.db` qua `backend/scripts/prepare_demo_database.py`
+  - *Chế độ nhanh (SQLite demo cô lập):* tạo mới `backend/local_demo.db` qua `backend/scripts/prepare_demo_database.py --database backend/local_demo.db` (không đụng tới tệp bảo vệ `backend/platform.db` hay `backend/demo_platform.db`)
   - *Chế độ đầy đủ (Docker PostgreSQL 16):* dùng `docker-compose.yml` và `.env.docker.example` (xem [operations/containerization_guide.md](operations/containerization_guide.md))
 
 ---
@@ -23,7 +23,11 @@ Mọi lệnh bên dưới chạy từ thư mục gốc repository (`<REPO_ROOT>`
 **Cách 1 (Nhanh trên SQLite demo cô lập):**
 ```powershell
 # PowerShell (Windows) — hoặc dùng .venv/bin/python trên Linux/macOS
-.\.venv\Scripts\python.exe backend/scripts/prepare_demo_database.py
+$env:DATABASE_URL="sqlite:///./backend/local_demo.db"
+$env:MIP_APP_ENV="development"
+$env:MIP_REQUIRE_POSTGRESQL="0"
+$env:MIP_JWT_SECRET_KEY="demo-local-session-secret-change-in-production-32chars"
+.\.venv\Scripts\python.exe backend/scripts/prepare_demo_database.py --database backend/local_demo.db
 ```
 
 **Cách 2 (PostgreSQL 16 qua Docker Compose):**
@@ -36,16 +40,17 @@ docker compose --env-file .env.docker up -d mip-backend
 
 ### Bước 2 — Khởi động Backend FastAPI (cổng `8000`)
 ```powershell
-$env:DATABASE_URL="sqlite:///./backend/demo_platform.db"
+$env:DATABASE_URL="sqlite:///./backend/local_demo.db"
 $env:MIP_JWT_SECRET_KEY="demo-local-session-secret-change-in-production-32chars"
-$env:MIP_ENV="development"
+$env:MIP_APP_ENV="development"
+$env:MIP_REQUIRE_POSTGRESQL="0"
 # Tùy chọn: không khai báo GEMINI_API_KEY để dùng chế độ Gợi ý & diễn giải tất định
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 - Health check: `http://127.0.0.1:8000/health`
 - OpenAPI Swagger UI: `http://127.0.0.1:8000/docs`
 
-> **Lưu ý về `GET /api/v1/ml/benchmarks`:** Endpoint so sánh mở rộng giữa các mô hình thử nghiệm được **khóa chủ động (`HTTP 503`)** ở runtime nhằm giữ cố định mô hình sản xuất `Ridge v2.0.0` đã xác thực SHA-256. Không gọi endpoint này trong kịch bản trình diễn.
+> **Lưu ý về `GET /api/v1/ml/benchmarks`:** Endpoint so sánh mở rộng giữa các mô hình thử nghiệm được **khóa chủ động (`HTTP 503`)** ở runtime nhằm giữ cố định mô hình sản xuất `Ridge v2.0.0` đã xác thực SHA-256. Không gọi endpoint này trong kịch bản trình diễn; số liệu đối chiếu mở rộng đã được lưu cache đọc-chỉ tại `backend/artifacts/ml/experiments/m5_3_experiment_metadata.json`.
 
 ### Bước 3 — Khởi động Frontend React + Vite (cổng `5173`)
 Mở terminal thứ hai:
@@ -83,14 +88,14 @@ Hệ thống sử dụng phân quyền phẳng gồm `4` vai trò nội bộ (`2
 1. **Bước 1 — Phân tích chiến dịch (`/internal/analytics`):**
    - Trình bày 6 thẻ KPI toàn danh mục (`1.872` quan sát, `36` cấu hình × `52` tuần, ROAS gộp `2,42x`, `2.237` chuyển đổi, chi tiêu quan sát `$433.804,48`) và xu hướng theo `Creative`, `Retargeting`, `Funnel`.
    - *(Mở rộng tùy chọn)* Chuyển sang tab **Đối chứng Facebook Ads (KAG)** để xem phễu có `Impressions`/`Clicks` và công cụ gợi ý 3 phân khúc thử nghiệm (nêu rõ `Spent` là chi tiêu thực tế sau chạy, tương quan `r = 0,993` với `Clicks`).
-2. **Bước 2 — Dự báo hiệu suất một cấu hình (`/internal/ml/predict`):**
+2. **Bước 2 — Dự báo hiệu suất một cấu hình (`/internal/ml/predictions`):**
    - Chọn chế độ **Ước lượng cấu hình (`Config Estimation`)**, chọn cấu hình (ví dụ `MOFU / Dynamic / Custom / Creative High`, ngân sách `$300/tuần`) và bấm **Chạy dự báo**.
    - Chỉ ra dự báo điểm `Conversions` và `ROAS` của **Ridge `v2.0.0`** và xác nhận khoảng dự đoán Split Conformal đang tắt chủ động ở runtime do hụt độ phủ nhóm `Dynamic`.
-3. **Bước 3 — Giải thích vì sao ra kết quả đó (`/internal/ml/predict` & `/internal/ml/explainability`):**
+3. **Bước 3 — Giải thích vì sao ra kết quả đó (`/internal/ml/predictions` & `/internal/ml/explainability`):**
    - Chỉ ra bảng **Quy gán hệ số tuyến tính** cục bộ cho từng biến của cấu hình vừa chạy và bảng **Permutation Importance** toàn cục (`Creative` dẫn dắt `Conversions`, `Retargeting` dẫn dắt `ROAS`, `Spend` có độ nhạy rất nhỏ).
-4. **Bước 4 — So sánh hai kịch bản (`/internal/decision-support/compare` & `/what-if`):**
+4. **Bước 4 — So sánh hai kịch bản (`/internal/decision-support/compare` & `/internal/decision-support/what-if`):**
    - Chạy mô phỏng What-If (xem 3 lớp số liệu tách biệt và 2 phương án gợi ý thay thế) hoặc so sánh song song hai cấu hình (ví dụ `Standard × Low` so với `Dynamic × High`).
-   - Tại **Gợi ý & diễn giải (`/internal/decision-support/advisor`)**, nhập câu hỏi có biên lợi nhuận gộp (`"Với biên lợi nhuận gộp 45%, chiến dịch này có đạt ngưỡng ROAS hòa vốn không?"`) để xem hệ thống trích xuất tất định ngưỡng hòa vốn `2,22x`.
+   - Tại **Gợi ý & diễn giải (`/internal/decision-support/explain`)**, nhập câu hỏi có biên lợi nhuận gộp (`"Với biên lợi nhuận gộp 45%, chiến dịch này có đạt ngưỡng ROAS hòa vốn không?"`) để xem hệ thống trích xuất tất định ngưỡng hòa vốn `2,22x`.
 5. **Bước 5 — Chỉ ra cảnh báo vượt phạm vi dữ liệu *(trọng tâm kiểm soát giới hạn)*:**
    - Nhập mức ngân sách `$550/tuần` (vượt biên lịch sử `$81,64 – $446,18/tuần`) trong **Mô phỏng kịch bản What-If**.
    - Trình bày cảnh báo **Ngoại suy ngân sách (`OUT_OF_HISTORICAL_RANGE`)** và giải thích rõ mô hình hồi quy Ridge ít nhạy với `Spend` nên What-If là mô phỏng có điều kiện, không phải công cụ tối ưu hóa ngân sách nhân quả.
@@ -126,7 +131,8 @@ node tests/verification/verify_crm_crud_offline.mjs
 ```
 
 ### 5.3. Phân loại bộ `pytest` đầy đủ (`tests/test_*.py`)
-Toàn bộ thư mục `tests/` gồm cả kiểm thử đơn vị ngoại tuyến lẫn kiểm thử tích hợp sâu trên **PostgreSQL 16** (yêu cầu cài `psycopg[binary]` và cấu hình biến môi trường `MIP_TEST_PG_URL` trỏ tới cụm PostgreSQL sandbox cô lập). Nếu chạy `pytest` không có PostgreSQL hoặc không có tệp `backend/platform.db`, các nhóm kiểm thử phụ thuộc PostgreSQL/DB cục bộ sẽ báo lỗi thiết lập môi trường (`ERROR`/`FAIL`) theo cơ chế chặn an toàn (`fail-closed`).
+Toàn bộ thư mục `tests/` gồm cả kiểm thử đơn vị ngoại tuyến lẫn kiểm thử tích hợp sâu trên **PostgreSQL 16** (yêu cầu cài `psycopg[binary]` và cấu hình `MIP_TEST_DATABASE_URL` trỏ tới cụm PostgreSQL sandbox cô lập). Nếu chạy `pytest` không có gói `psycopg` hoặc không có máy chủ PostgreSQL, `tests/conftest.py` và các bộ kiểm thử phụ thuộc PostgreSQL sẽ báo lỗi môi trường (`ERROR`/`FAIL`) theo cơ chế chặn an toàn (`fail-closed`). Các tệp kiểm thử đơn vị thuần ngoại tuyến (như `test_m6_3e_3c_compose_readiness.py`, `test_migrations_and_seed_validation.py`, `test_e2e_workflows.py`) có thể chạy độc lập bằng `pytest --noconftest` với `PYTHONPATH=backend` và `MIP_REQUIRE_POSTGRESQL=0`.
 
 ### 5.4. Kho kịch bản & Nhật ký kiểm thử lưu kèm
-Các kịch bản kiểm thử toàn trình (PostgreSQL 16.16 `61/61` kịch bản API, Chromium E2E 4 vai trò) và tệp nhật ký chạy thực tế được lưu tại [`tests/verification/`](../tests/verification/).
+- Nhật ký kiểm thử biên dịch/ngoại tuyến và phân loại `pytest` mới nhất: [`docs/evidence/`](evidence/).
+- Kịch bản kiểm thử toàn trình (PostgreSQL 16.16 `61/61` kịch bản API, Chromium E2E 4 vai trò) và nhật ký lưu trữ: [`tests/verification/`](../tests/verification/).

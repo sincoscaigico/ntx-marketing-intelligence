@@ -1,0 +1,48 @@
+﻿========================================================================
+NTX PRE-DEFENSE EVIDENCE — BACKEND & CRM OFFLINE VERIFICATION SCRIPTS
+Timestamp : 2026-12-26 16:42:04 +07:00
+Branch    : pre-defense (base commit: 8558cd4)
+Python    : Python 3.11.9 | Node: v24.22.1
+========================================================================
+
+--- COMMAND: tests/verification/test_blite_offline.py ---
+[PASS] T01 KAG Facebook Ads benchmark (1,143 rows, weighted CTR/CVR/CPC/CPA & Ridge holdout)
+[PASS] T02 UCI Bank Marketing lead scoring benchmark (41,188 rows, duration dropped, temporal & stratified AUC)
+[PASS] T03 CRM Lead Scoring & SLA Overdue logic (HIGH / SLA_OVERDUE / CLOSED)
+[PASS] T04 What-If auto-alternatives (2 suggestions) & explicit missing break-even label
+[PASS] T05 Decision Advisor deterministic user_question parsing (45% margin -> 2.22x break-even + risk answer)
+[PASS] T06 Canonical Coffeeshop CSV SHA-256 unchanged (9B0BC4B5...31F)
+[PASS] FE tsc --noEmit (EXIT=0)
+[PASS] FE npm run build (EXIT=0)
+[PASS] FE verify_phase3g3d (EXIT=0)
+[PASS] FE ac02-ml-offline (EXIT=0)
+[PASS] FE ac02-u1-auth-offline (EXIT=0)
+[PASS] FE ac02-u4-contracts-offline (EXIT=0)
+
+ALL B-LITE BACKEND + FRONTEND OFFLINE CHECKS PASSED 100%!
+EXIT_CODE=0
+
+--- COMMAND: tests/verification/verify_crm_crud_offline.mjs ---
+[PASS] RBAC capabilities verified across 4 roles (ADMIN, SALES_MANAGER, SALES_STAFF, MARKETING_ANALYST)
+[PASS] All 7 CRM CRUD write methods conform strictly to Backend Pydantic extra='forbid' schemas
+EXIT_CODE=0
+
+--- COMMAND: tests/run_b3a_offline.py ---
+Traceback (most recent call last):
+  File "C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\run_b3a_offline.py", line 116, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\run_b3a_offline.py", line 65, in main
+    import psycopg
+ModuleNotFoundError: No module named 'psycopg'
+EXIT_CODE=1
+
+--- COMMAND: tests/run_b3a3_offline.py ---
+Traceback (most recent call last):
+  File "C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\run_b3a3_offline.py", line 135, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\run_b3a3_offline.py", line 81, in main
+    import psycopg
+ModuleNotFoundError: No module named 'psycopg'
+EXIT_CODE=1

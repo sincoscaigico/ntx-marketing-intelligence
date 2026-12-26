@@ -1,0 +1,208 @@
+﻿========================================================================
+NTX PRE-DEFENSE EVIDENCE — PYTEST DEFAULT RUN & PER-FILE CLASSIFICATION
+Timestamp : 2026-12-26 16:42:32 +07:00
+Branch    : pre-defense (base commit: 8558cd4)
+Python    : Python 3.11.9 | pytest 9.2.0
+========================================================================
+
+--- COMMAND 1: .\.venv\Scripts\python.exe -m pytest -q ---
+ImportError while loading conftest 'C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\conftest.py'.
+tests\conftest.py:12: in <module>
+    import psycopg
+E   ModuleNotFoundError: No module named 'psycopg'
+EXIT_CODE=4
+
+--- COMMAND 2: PER-FILE PYTEST WITH --noconftest (ISOLATING conftest.py psycopg IMPORT) ---
+tests/test_analytics.py                          | EXIT=1 | REQUIRES_CONFTEST_PG_FIXTURE | 13 errors in 0.93s
+tests/test_analytics_breakdowns.py               | EXIT=2 | OTHER_FAIL_INSPECT           | 1 error in 0.30s
+  [DETAIL tests/test_analytics_breakdowns.py]
+    
+    =================================== ERRORS ====================================
+    _____________ ERROR collecting tests/test_analytics_breakdowns.py _____________
+    ImportError while importing test module 'C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\test_analytics_breakdowns.py'.
+    Hint: make sure your test modules/packages have valid Python names.
+    Traceback:
+    ..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+        return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    tests\test_analytics_breakdowns.py:5: in <module>
+        from app.models.campaign import Campaign
+    E   ModuleNotFoundError: No module named 'app'
+    =========================== short test summary info ===========================
+    ERROR tests/test_analytics_breakdowns.py
+    !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+    1 error in 0.30s
+tests/test_auth_rbac_and_crm.py                  | EXIT=2 | OTHER_FAIL_INSPECT           | 1 error in 0.53s
+  [DETAIL tests/test_auth_rbac_and_crm.py]
+    
+    =================================== ERRORS ====================================
+    ______________ ERROR collecting tests/test_auth_rbac_and_crm.py _______________
+    ImportError while importing test module 'C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\test_auth_rbac_and_crm.py'.
+    Hint: make sure your test modules/packages have valid Python names.
+    Traceback:
+    ..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+        return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    tests\test_auth_rbac_and_crm.py:5: in <module>
+        from app.services.audit_service import (
+    E   ModuleNotFoundError: No module named 'app'
+    =========================== short test summary info ===========================
+    ERROR tests/test_auth_rbac_and_crm.py
+    !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+    1 error in 0.53s
+tests/test_b3a_db_preconnect_offline.py          | EXIT=2 | ENV_MISSING_PSYCOPG          | 1 error in 0.73s
+tests/test_b3a3_security_offline.py              | EXIT=2 | OTHER_FAIL_INSPECT           | 1 error in 0.43s
+  [DETAIL tests/test_b3a3_security_offline.py]
+    
+    =================================== ERRORS ====================================
+    ____________ ERROR collecting tests/test_b3a3_security_offline.py _____________
+    tests\test_b3a3_security_offline.py:19: in <module>
+        raise RuntimeError("Use the independent offline runner")
+    E   RuntimeError: Use the independent offline runner
+    =========================== short test summary info ===========================
+    ERROR tests/test_b3a3_security_offline.py - RuntimeError: Use the independent...
+    !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+    1 error in 0.43s
+tests/test_backend.py                            | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 3.02s
+tests/test_data_pipeline_and_segmentation.py     | EXIT=2 | OTHER_FAIL_INSPECT           | 1 error in 0.37s
+  [DETAIL tests/test_data_pipeline_and_segmentation.py]
+    
+    =================================== ERRORS ====================================
+    ________ ERROR collecting tests/test_data_pipeline_and_segmentation.py ________
+    ImportError while importing test module 'C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\test_data_pipeline_and_segmentation.py'.
+    Hint: make sure your test modules/packages have valid Python names.
+    Traceback:
+    ..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+        return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    tests\test_data_pipeline_and_segmentation.py:6: in <module>
+        from app.services.data_pipeline_service import (
+    E   ModuleNotFoundError: No module named 'app'
+    =========================== short test summary info ===========================
+    ERROR tests/test_data_pipeline_and_segmentation.py
+    !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+    1 error in 0.37s
+tests/test_decision_support.py                   | EXIT=1 | REQUIRES_CONFTEST_PG_FIXTURE | 1 failed, 6 errors in 0.22s
+tests/test_e2e_workflows.py                      | EXIT=2 | OTHER_FAIL_INSPECT           | 1 warning, 1 error in 5.07s
+  [DETAIL tests/test_e2e_workflows.py]
+    
+    =================================== ERRORS ====================================
+    ________________ ERROR collecting tests/test_e2e_workflows.py _________________
+    ImportError while importing test module 'C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\test_e2e_workflows.py'.
+    Hint: make sure your test modules/packages have valid Python names.
+    Traceback:
+    ..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+        return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    tests\test_e2e_workflows.py:7: in <module>
+        from app.db.session import get_db
+    E   ModuleNotFoundError: No module named 'app'
+    ============================== warnings summary ===============================
+    .venv\Lib\site-packages\fastapi\testclient.py:1
+      C:\Users\Asus\Desktop\marketing-intelligence-platform\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+        from starlette.testclient import TestClient as TestClient  # noqa
+    
+    -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+    =========================== short test summary info ===========================
+    ERROR tests/test_e2e_workflows.py
+    !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+    1 warning, 1 error in 5.07s
+tests/test_m1_postgresql_foundation.py           | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 error in 1.55s
+tests/test_m2_catalog_seed_and_migration.py      | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 error in 2.27s
+tests/test_m3_auth_rbac_audit.py                 | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 2.55s
+tests/test_m4_crm_business_workflow.py           | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 3.32s
+tests/test_m5_2_data_science_and_statistical_modeling.py | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 3.45s
+tests/test_m5_3_ml_benchmarking_and_selection.py | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 2.48s
+tests/test_m5_4_explainability_and_decision_intelligence.py | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 2.65s
+tests/test_m5_5_end_to_end_integration.py        | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 2.12s
+tests/test_m5_marketing_intelligence_and_ml.py   | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 2.33s
+tests/test_m6_1a_critical_backend_foundation.py  | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 3.09s
+tests/test_m6_1b_api_completion.py               | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 2.53s
+tests/test_m6_1c_database_production_hardening.py | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 3.77s
+tests/test_m6_2_full_backend_integration_acceptance.py | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 2.51s
+tests/test_m6_3a_database_safety_guard.py        | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 error in 1.34s
+tests/test_m6_3a_shared_db_fixture_isolation.py  | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 error in 1.14s
+tests/test_m6_3b_backend_compatibility_unit.py   | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 1.23s
+tests/test_m6_3b_postgresql_backend_acceptance.py | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 1.46s
+tests/test_m6_3c_backup_restore_safety.py        | EXIT=1 | ENV_POSTGRESQL_REQUIRED      | 25 failed, 6 passed in 2.98s
+tests/test_m6_3d_performance_harness.py          | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 error in 1.72s
+tests/test_m6_3e_1_observability.py              | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 2.07s
+tests/test_m6_3e_2_security_hardening.py         | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 warning, 1 error in 1.53s
+tests/test_m6_3e_3c_compose_readiness.py         | EXIT=0 | PASS                         | 12 passed in 0.22s
+tests/test_m6_3e_3d_migration_runner.py          | EXIT=1 | ENV_POSTGRESQL_REQUIRED      | 32 failed, 46 passed in 1.67s
+tests/test_m6_migration_safety_coverage.py       | EXIT=2 | ENV_POSTGRESQL_REQUIRED      | 1 error in 1.09s
+tests/test_migrations_and_seed_validation.py     | EXIT=2 | OTHER_FAIL_INSPECT           | 1 error in 0.63s
+  [DETAIL tests/test_migrations_and_seed_validation.py]
+    
+    =================================== ERRORS ====================================
+    ________ ERROR collecting tests/test_migrations_and_seed_validation.py ________
+    ImportError while importing test module 'C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\test_migrations_and_seed_validation.py'.
+    Hint: make sure your test modules/packages have valid Python names.
+    Traceback:
+    ..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+        return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    tests\test_migrations_and_seed_validation.py:8: in <module>
+        from scripts.db_migration_manager import (
+    E   ModuleNotFoundError: No module named 'scripts'
+    =========================== short test summary info ===========================
+    ERROR tests/test_migrations_and_seed_validation.py
+    !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+    1 error in 0.63s
+tests/test_ml_inference.py                       | EXIT=2 | OTHER_FAIL_INSPECT           | 1 error in 0.31s
+  [DETAIL tests/test_ml_inference.py]
+    
+    =================================== ERRORS ====================================
+    _________________ ERROR collecting tests/test_ml_inference.py _________________
+    ImportError while importing test module 'C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\test_ml_inference.py'.
+    Hint: make sure your test modules/packages have valid Python names.
+    Traceback:
+    ..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+        return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    tests\test_ml_inference.py:9: in <module>
+        import app.services.ml_service as ml_service
+    E   ModuleNotFoundError: No module named 'app'
+    =========================== short test summary info ===========================
+    ERROR tests/test_ml_inference.py
+    !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+    1 error in 0.31s
+tests/test_pytest_safety_guard_hardening.py      | EXIT=2 | ENV_MISSING_PSYCOPG          | 1 error in 0.28s
+tests/test_security_p0.py                        | EXIT=2 | OTHER_FAIL_INSPECT           | 1 warning, 1 error in 1.22s
+  [DETAIL tests/test_security_p0.py]
+    
+    =================================== ERRORS ====================================
+    _________________ ERROR collecting tests/test_security_p0.py __________________
+    ImportError while importing test module 'C:\Users\Asus\Desktop\marketing-intelligence-platform\tests\test_security_p0.py'.
+    Hint: make sure your test modules/packages have valid Python names.
+    Traceback:
+    ..\..\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+        return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    tests\test_security_p0.py:9: in <module>
+        from app.core.security import (
+    E   ModuleNotFoundError: No module named 'app'
+    ============================== warnings summary ===============================
+    .venv\Lib\site-packages\fastapi\testclient.py:1
+      C:\Users\Asus\Desktop\marketing-intelligence-platform\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+        from starlette.testclient import TestClient as TestClient  # noqa
+    
+    -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+    =========================== short test summary info ===========================
+    ERROR tests/test_security_p0.py
+    !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+    1 warning, 1 error in 1.22s
+
+--- COMMAND 3: DEEP CLASSIFICATION WITH PYTHONPATH=backend (NO TEST EDITS, --noconftest) ---
+tests/test_analytics_breakdowns.py                      | EXIT=1 | ENV_REQUIRES_CONFTEST_PG_FIXTURE | 16 errors in 0.90s
+tests/test_auth_rbac_and_crm.py                         | EXIT=1 | ENV_REQUIRES_CONFTEST_PG_FIXTURE | 4 errors in 2.02s
+tests/test_data_pipeline_and_segmentation.py            | EXIT=1 | ENV_REQUIRES_CONFTEST_PG_FIXTURE | 1 passed, 3 errors in 5.19s
+tests/test_e2e_workflows.py                             | EXIT=0 | PASS                             | 1 passed, 1 warning in 10.24s
+tests/test_migrations_and_seed_validation.py            | EXIT=0 | PASS                             | 9 passed in 3.18s
+tests/test_ml_inference.py                              | EXIT=1 | ENV_REQUIRES_CONFTEST_PG_FIXTURE | 9 passed, 5 errors in 20.44s
+tests/test_security_p0.py                               | EXIT=1 | ENV_REQUIRES_CONFTEST_PG_FIXTURE | 1 failed, 6 passed, 1 warning, 24 errors in 18.79s
+tests/test_m6_3c_backup_restore_safety.py               | EXIT=1 | ENV_POSTGRESQL_REQUIRED          | 25 failed, 6 passed in 7.12s
+tests/test_m6_3e_3d_migration_runner.py                 | EXIT=1 | ENV_POSTGRESQL_REQUIRED          | 32 failed, 46 passed in 6.48s
+tests/test_m5_2_data_science_and_statistical_modeling.py | EXIT=1 | ENV_POSTGRESQL_REQUIRED          | 1 warning, 8 errors in 18.88s
+tests/test_m5_3_ml_benchmarking_and_selection.py        | EXIT=1 | ENV_POSTGRESQL_REQUIRED          | 1 warning, 5 errors in 19.44s
+tests/test_m5_4_explainability_and_decision_intelligence.py | EXIT=1 | ENV_POSTGRESQL_REQUIRED          | 1 warning, 5 errors in 21.89s

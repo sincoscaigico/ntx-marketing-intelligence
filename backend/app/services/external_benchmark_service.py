@@ -74,10 +74,10 @@ def get_kag_benchmark_report() -> dict[str, Any]:
 
 
 def get_uci_lead_scoring_benchmark() -> dict[str, Any]:
-    """Return verified UCI Bank Marketing (41,188 rows, duration excluded) lead scoring metrics."""
+    """Return standalone offline UCI Bank Marketing benchmark metrics (41,188 rows, duration excluded; independent of CRM heuristic rules)."""
     return _load_json_cached(
         UCI_META_PATH,
-        "External UCI Bank Marketing lead scoring metadata is not available.",
+        "Standalone offline UCI Bank Marketing benchmark metadata is not available.",
     )
 
 
