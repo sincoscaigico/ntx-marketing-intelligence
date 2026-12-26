@@ -1,0 +1,18 @@
+Created At: 2026-12-24T16:27:36+07:00
+Completed At: 2026-12-24T16:27:41+07:00
+Command exited with code 1.
+
+Command output:
+[PASS] T01 KAG Facebook Ads benchmark (1,143 rows, weighted CTR/CVR/CPC/CPA & Ridge holdout)
+[PASS] T02 UCI Bank Marketing lead scoring benchmark (41,188 rows, duration dropped, temporal & stratified AUC)
+[PASS] T03 CRM Lead Scoring & SLA Overdue logic (HIGH / SLA_OVERDUE / CLOSED)
+Traceback (most recent call last):
+  File "C:\NTX-Ops\Verify_BLite\test_blite_offline.py", line 169, in <module>
+    test_dss_upgrades()
+  File "C:\NTX-Ops\Verify_BLite\test_blite_offline.py", line 107, in test_dss_upgrades
+    wf = run_what_if_scenario(req, db=None)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\Desktop\marketing-intelligence-platform\backend\app\services\decision_support_service.py", line 1140, in run_what_if_scenario
+    "title": f"Đổi {cmp_item['changed_lever']}: {cmp_item['from_value']} → {cmp_item['to_value']}",
+                    ~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'changed_lever'

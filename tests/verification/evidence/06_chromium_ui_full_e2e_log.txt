@@ -1,0 +1,26 @@
+Created At: 2026-12-25T12:29:53+07:00
+Completed At: 2026-12-25T12:30:00+07:00
+Command exited with code 0.
+
+Command output:
+[PASS] KAG-01 GET /analytics/external/kag-options (ANALYST 200)
+[PASS] KAG-02 POST /analytics/external/kag-predict (ANALYST 200, 80 combos, Top 3 >=33 ads)
+[PASS] KAG-03 Extrapolation & high-CPA guardrail warnings triggered (SALES_MANAGER 200)
+[PASS] KAG-04 Invalid interest rejected (422)
+[PASS] KAG-05 SALES_STAFF blocked from analytics KAG predict (403)
+[PASS] CRM-01 GET /crm/employees (SALES_MANAGER 200)
+[PASS] CRM-02 POST /crm/accounts (201)
+[PASS] CRM-03 PATCH /crm/accounts/{id} (200)
+[PASS] CRM-04 POST /crm/accounts/{id}/assign (200)
+[PASS] CRM-05 SALES_STAFF blocked from assigning account owner (403)
+[PASS] CRM-06 POST /crm/accounts/{id}/contacts (201)
+[PASS] CRM-07 PATCH /crm/contacts/{id} (200)
+[PASS] CRM-08 POST /crm/leads (201 + lead_intelligence present)
+[PASS] CRM-09 PATCH /crm/leads/{id} (200 + updated value persisted)
+[PASS] CRM-10 GET /crm/leads/{id} returns lead_intelligence score & reasons
+[PASS] CRM-11 ADMIN blocked from ordinary CRM write without override (403)
+[PASS] CRM-12 MARKETING_ANALYST blocked from CRM (403)
+[PASS] LOCK-01 Both /ml/benchmarks and /ml/benchmark locked HTTP 503
+[PASS] AUDIT-01 Admin audit logs recorded recent CRM mutations
+
+ALL NEW FEATURES + CRUD + RBAC + AUDIT LIVE API CHECKS PASSED: 19/19
