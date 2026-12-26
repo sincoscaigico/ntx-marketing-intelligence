@@ -823,17 +823,6 @@ def _serialize_contact(c: Contact) -> dict[str, Any]:
     }
 
 
-def list_account_contacts_scoped(db: Session, account_id: int, current_user: User) -> list[dict[str, Any]]:
-    assert_owned_database(db)
-    acc, _ = _load_and_authorize_account(db, account_id, current_user, for_write=False)
-    contacts = db.scalars(
-        select(Contact)
-        .where(Contact.account_id == acc.id, Contact.is_archived.is_(False))
-        .order_by(Contact.is_primary.desc(), Contact.id.asc())
-    ).all()
-    return [_serialize_contact(c) for c in contacts]
-
-
 def create_contact_scoped(
     db: Session,
     account_id: int,
@@ -1171,76 +1160,6 @@ def create_crm_lead_scoped(
     return get_crm_lead_detail_scoped(db, lead.id, current_user)
 
 
-def list_consultation_requests_scoped(
-    db: Session,
-    current_user: User,
-    *,
-    account_id: Optional[int] = None,
-    lead_id: Optional[int] = None,
-) -> list[dict[str, Any]]:
-    assert_owned_database(db)
-    user_perms = _require_crm_read_permissions(
-        db,
-        current_user,
-        required_any=("crm:lead:read_all", "crm:lead:read_owned"),
-        denied_detail="Không có quyền xem lịch sử yêu cầu tư vấn CRM.",
-    )
-    stmt = (
-        select(ConsultationRequest)
-        .options(
-            selectinload(ConsultationRequest.selected_services),
-            selectinload(ConsultationRequest.lead),
-            selectinload(ConsultationRequest.source),
-        )
-        .order_by(ConsultationRequest.id.desc())
-    )
-    if account_id is not None:
-        stmt = stmt.where(ConsultationRequest.account_id == account_id)
-    if lead_id is not None:
-        stmt = stmt.where(ConsultationRequest.lead_id == lead_id)
-
-    rows = db.scalars(stmt).all()
-    if "crm:lead:read_all" in user_perms:
-        if _should_apply_department_scope(db, current_user, user_perms):
-            team_ids = _get_manager_team_employee_ids(db, current_user)
-            if team_ids is not None:
-                rows = [
-                    r
-                    for r in rows
-                    if r.lead is not None
-                    and (r.lead.lead_owner_employee_id is None or r.lead.lead_owner_employee_id in team_ids)
-                ]
-    else:
-        emp = _get_current_employee(db, current_user)
-        if emp is None:
-            return []
-        rows = [r for r in rows if r.lead is not None and r.lead.lead_owner_employee_id == emp.id]
-
-    return [
-        {
-            "id": r.id,
-            "request_code": r.request_code,
-            "account_id": r.account_id,
-            "contact_id": r.contact_id,
-            "lead_id": r.lead_id,
-            "lead_code": r.lead.lead_code if r.lead else None,
-            "source_code": r.source.code if r.source else None,
-            "submitted_name": r.submitted_name,
-            "submitted_email": r.submitted_email,
-            "submitted_phone": r.submitted_phone,
-            "company_name": r.company_name,
-            "budget_range": r.budget_range,
-            "message": r.message,
-            "services": [
-                {"service_id": s.service_id, "service_code": s.service_code, "service_name": s.service_name}
-                for s in r.selected_services
-            ],
-            "created_at": r.created_at.isoformat() if r.created_at else None,
-        }
-        for r in rows
-    ]
-
-
 def list_lead_sources_catalog(db: Session) -> list[dict[str, Any]]:
     assert_owned_database(db)
     ensure_static_catalog_only(db)
@@ -1548,27 +1467,6 @@ def transition_lead_stage_scoped(
     return get_crm_lead_detail_scoped(db, lead.id, current_user)
 
 
-def list_lead_status_histories_scoped(db: Session, lead_id: int, current_user: User) -> list[dict[str, Any]]:
-    assert_owned_database(db)
-    lead, _ = _load_and_authorize_lead(db, lead_id, current_user, for_write=False)
-    rows = db.scalars(
-        select(StatusHistory).where(StatusHistory.lead_id == lead.id).order_by(StatusHistory.id.asc())
-    ).all()
-    return [
-        {
-            "id": h.id,
-            "lead_id": h.lead_id,
-            "from_stage_code": h.from_stage_code,
-            "to_stage_code": h.to_stage_code,
-            "changed_by_user_id": h.changed_by_user_id,
-            "is_reopen_transition": h.is_reopen_transition,
-            "change_note": h.change_note,
-            "changed_at": h.changed_at.isoformat() if h.changed_at else None,
-        }
-        for h in rows
-    ]
-
-
 # 4. Customer Needs & Version History (B8)
 
 
@@ -1797,15 +1695,6 @@ def _serialize_interaction(item: Interaction) -> dict[str, Any]:
     }
 
 
-def list_lead_interactions_scoped(db: Session, lead_id: int, current_user: User) -> list[dict[str, Any]]:
-    assert_owned_database(db)
-    lead, _ = _load_and_authorize_lead(db, lead_id, current_user, for_write=False)
-    rows = db.scalars(
-        select(Interaction).where(Interaction.lead_id == lead.id).order_by(Interaction.interacted_at.desc(), Interaction.id.desc())
-    ).all()
-    return [_serialize_interaction(r) for r in rows]
-
-
 def create_lead_interaction_scoped(
     db: Session,
     lead_id: int,
@@ -1966,53 +1855,6 @@ def _serialize_follow_up(fu: FollowUp, now: Optional[datetime] = None) -> dict[s
         "is_overdue": is_overdue,
         "created_at": fu.created_at.isoformat() if fu.created_at else None,
     }
-
-
-def list_follow_ups_scoped(
-    db: Session,
-    current_user: User,
-    *,
-    lead_id: Optional[int] = None,
-    assigned_employee_id: Optional[int] = None,
-    status_filter: Optional[str] = None,
-    overdue_only: bool = False,
-) -> list[dict[str, Any]]:
-    assert_owned_database(db)
-    user_perms = _require_crm_read_permissions(
-        db,
-        current_user,
-        required_any=("crm:lead:read_all", "crm:lead:read_owned"),
-        denied_detail="Không có quyền xem danh sách Follow-up CRM.",
-    )
-    stmt = select(FollowUp).options(selectinload(FollowUp.lead)).order_by(FollowUp.due_at.asc(), FollowUp.id.asc())
-    if lead_id is not None:
-        stmt = stmt.where(FollowUp.lead_id == lead_id)
-    if assigned_employee_id is not None:
-        stmt = stmt.where(FollowUp.assigned_employee_id == assigned_employee_id)
-    if status_filter:
-        stmt = stmt.where(FollowUp.status == status_filter.strip().upper())
-
-    rows = db.scalars(stmt).all()
-    if "crm:lead:read_all" in user_perms:
-        if _should_apply_department_scope(db, current_user, user_perms):
-            team_ids = _get_manager_team_employee_ids(db, current_user)
-            if team_ids is not None:
-                rows = [f for f in rows if f.assigned_employee_id in team_ids]
-    else:
-        emp = _get_current_employee(db, current_user)
-        if emp is None:
-            return []
-        rows = [
-            f
-            for f in rows
-            if f.assigned_employee_id == emp.id or (f.lead is not None and f.lead.lead_owner_employee_id == emp.id)
-        ]
-
-    now = utc_now()
-    serialized = [_serialize_follow_up(f, now=now) for f in rows]
-    if overdue_only:
-        serialized = [s for s in serialized if s["is_overdue"]]
-    return serialized
 
 
 def create_follow_up_scoped(
@@ -2273,62 +2115,6 @@ def _serialize_appointment(ap: Appointment) -> dict[str, Any]:
         "internal_notes": ap.internal_notes,
         "created_at": ap.created_at.isoformat() if ap.created_at else None,
     }
-
-
-def list_appointments_scoped(
-    db: Session,
-    current_user: User,
-    *,
-    lead_id: Optional[int] = None,
-    host_employee_id: Optional[int] = None,
-    status_filter: Optional[str] = None,
-    start_from: Optional[datetime] = None,
-    start_to: Optional[datetime] = None,
-) -> list[dict[str, Any]]:
-    assert_owned_database(db)
-    user_perms = _require_crm_read_permissions(
-        db,
-        current_user,
-        required_any=("crm:lead:read_all", "crm:lead:read_owned"),
-        denied_detail="Không có quyền xem danh sách lịch hẹn CRM.",
-    )
-    stmt = (
-        select(Appointment)
-        .options(selectinload(Appointment.lead))
-        .order_by(Appointment.scheduled_start_at.asc(), Appointment.id.asc())
-    )
-    if lead_id is not None:
-        stmt = stmt.where(Appointment.lead_id == lead_id)
-    if host_employee_id is not None:
-        stmt = stmt.where(Appointment.host_employee_id == host_employee_id)
-    if status_filter:
-        stmt = stmt.where(Appointment.status == status_filter.strip().upper())
-    if start_from is not None:
-        stmt = stmt.where(Appointment.scheduled_start_at >= ensure_utc(start_from))
-    if start_to is not None:
-        stmt = stmt.where(Appointment.scheduled_start_at <= ensure_utc(start_to))
-
-    rows = db.scalars(stmt).all()
-    if "crm:lead:read_all" in user_perms:
-        if _should_apply_department_scope(db, current_user, user_perms):
-            team_ids = _get_manager_team_employee_ids(db, current_user)
-            if team_ids is not None:
-                rows = [
-                    a
-                    for a in rows
-                    if (a.host_employee_id in team_ids)
-                    or (a.lead is not None and a.lead.lead_owner_employee_id in team_ids)
-                ]
-    else:
-        emp = _get_current_employee(db, current_user)
-        if emp is None:
-            return []
-        rows = [
-            a
-            for a in rows
-            if a.host_employee_id == emp.id or (a.lead is not None and a.lead.lead_owner_employee_id == emp.id)
-        ]
-    return [_serialize_appointment(a) for a in rows]
 
 
 def create_appointment_scoped(

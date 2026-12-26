@@ -647,11 +647,346 @@ def evaluate_deterministic_decision(
     }
 
 
+def _build_budget_tier_comparisons(
+    *,
+    req: WhatIfScenarioRequest,
+    funnel: str,
+    retargeting: str,
+    audience: str,
+    creative: str,
+    aud_used: int,
+    ml_res: dict[str, Any],
+    hist_ref: dict[str, Any],
+    meta: dict[str, Any],
+    ref_roas_used: float,
+    hist_spend_min: float,
+    hist_spend_max: float,
+    global_min: float,
+    global_max: float,
+    db: Session | None,
+) -> dict[str, Any]:
+    """Evaluate multiple spend tiers on the same fixed campaign configuration."""
+    raw_tiers = req.comparison_spend_tiers if req.comparison_spend_tiers else [200.0, 300.0, 400.0]
+    spend_tiers_sorted = sorted({round(float(s), 2) for s in raw_tiers if float(s) > 0} | {round(float(req.spend), 2)})
+    budget_tiers_evaluated: list[dict[str, Any]] = []
+    for s_tier in spend_tiers_sorted:
+        tier_ml = (
+            ml_res
+            if abs(s_tier - round(float(req.spend), 2)) < 1e-6 and req.prediction_mode == "configuration_estimate"
+            else predict_campaign_outcomes(
+                CampaignPredictionRequest(
+                    funnel=funnel,
+                    retargeting=retargeting,
+                    audience=audience,
+                    creative=creative,
+                    spend=s_tier,
+                    audience_size=aud_used,
+                    prediction_mode="configuration_estimate",
+                ),
+                db=db,
+            )
+        )
+        tier_rel = tier_ml["reliability_diagnostics"]
+        budget_tiers_evaluated.append(
+            {
+                "spend": s_tier,
+                "is_current_scenario_spend": bool(abs(s_tier - round(float(req.spend), 2)) < 1e-6),
+                "estimated_conversions": tier_ml["predictions"]["predicted_conversions"],
+                "estimated_roas": tier_ml["predictions"]["predicted_roas"],
+                "estimated_revenue": tier_ml["predictions"]["derived_revenue"],
+                "estimated_ml_data_nature": "ESTIMATED_ML",
+                "reference_roas": round(ref_roas_used, 2),
+                "simulated_formula_revenue": round(s_tier * ref_roas_used, 2),
+                "simulated_formula_data_nature": "SIMULATED_FORMULA_MATH",
+                "model_version": meta["model_version"],
+                "historical_spend_range": {
+                    "config_historical_spend_range": [round(hist_spend_min, 2), round(hist_spend_max, 2)],
+                    "global_historical_spend_range": [round(global_min, 2), round(global_max, 2)],
+                },
+                "reliability_status": tier_rel["reliability_status"],
+                "triggered_reliability_flags": tier_rel["triggered_reliability_flags"],
+                "extrapolation_warnings": tier_ml["warnings"],
+            }
+        )
+
+    return {
+        "configuration_fixed": {
+            "campaign_id": hist_ref.get("campaign_id"),
+            "funnel": funnel,
+            "retargeting": retargeting,
+            "audience": audience,
+            "creative": creative,
+            "audience_size": aud_used,
+        },
+        "model_version": meta["model_version"],
+        "historical_spend_range": {
+            "config_historical_spend_range": [round(hist_spend_min, 2), round(hist_spend_max, 2)],
+            "global_historical_spend_range": [round(global_min, 2), round(global_max, 2)],
+        },
+        "spend_tiers": budget_tiers_evaluated,
+        "non_causal_budget_disclaimer": (
+            "Trong dữ liệu lịch sử đã quan sát, hệ số tương quan tuyến tính nội bộ cấu hình giữa Spend và ROAS gần bằng 0 "
+            "và mô hình Ridge v2.0.0 gán hệ số dự đoán xấp xỉ 0 cho Spend. Hệ thống KHÔNG khẳng định việc tăng Spend "
+            "sẽ gây ra mức tăng Revenue hoặc Conversions tương ứng ngoài thực tế."
+        ),
+    }
+
+
+def _build_config_factor_comparisons(
+    *,
+    req: WhatIfScenarioRequest,
+    funnel: str,
+    retargeting: str,
+    audience: str,
+    creative: str,
+    aud_used: int,
+    hist_ref: dict[str, Any],
+    meta: dict[str, Any],
+    obs_count: int,
+    hist_blended_roas: float,
+    hist_mean_conv: float,
+    hist_mean_ctr: float,
+    pred_roas: float,
+    pred_conv: float,
+    ml_derived_rev: float,
+    db: Session | None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Compare single-factor configuration changes across Funnel, Audience, Retargeting, and Creative at fixed spend."""
+    factor_alternatives: list[tuple[str, str, str, dict[str, str]]] = []
+    for f_alt in sorted(ALLOWED_FUNNELS):
+        if f_alt != funnel:
+            factor_alternatives.append(
+                ("Funnel", funnel, f_alt, {"funnel": f_alt, "retargeting": retargeting, "audience": audience, "creative": creative})
+            )
+    for a_alt in sorted(ALLOWED_AUDIENCES):
+        if a_alt != audience:
+            factor_alternatives.append(
+                ("Audience", audience, a_alt, {"funnel": funnel, "retargeting": retargeting, "audience": a_alt, "creative": creative})
+            )
+    for r_alt in sorted(ALLOWED_RETARGETING):
+        if r_alt != retargeting:
+            factor_alternatives.append(
+                ("Retargeting", retargeting, r_alt, {"funnel": funnel, "retargeting": r_alt, "audience": audience, "creative": creative})
+            )
+    for c_alt in sorted(ALLOWED_CREATIVES):
+        if c_alt != creative:
+            factor_alternatives.append(
+                ("Creative", creative, c_alt, {"funnel": funnel, "retargeting": retargeting, "audience": audience, "creative": c_alt})
+            )
+
+    config_comparisons_list: list[dict[str, Any]] = []
+    for lever_name, from_val, to_val, cfg_dict in factor_alternatives:
+        alt_ml = predict_campaign_outcomes(
+            CampaignPredictionRequest(
+                funnel=cfg_dict["funnel"],
+                retargeting=cfg_dict["retargeting"],
+                audience=cfg_dict["audience"],
+                creative=cfg_dict["creative"],
+                spend=req.spend,
+                audience_size=aud_used,
+                prediction_mode="configuration_estimate",
+            ),
+            db=db,
+        )
+        alt_hist = alt_ml["historical_reference"]
+        alt_obs = int(alt_hist.get("observations", 0))
+        alt_h_roas = float(alt_hist.get("historical_blended_roas", 0.0))
+        alt_h_conv = float(alt_hist.get("historical_mean_conversions", 0.0))
+        alt_h_ctr = float(alt_hist.get("historical_mean_ctr", 0.0))
+        alt_p_roas = float(alt_ml["predictions"]["predicted_roas"])
+        alt_p_conv = float(alt_ml["predictions"]["predicted_conversions"])
+        alt_p_rev = float(alt_ml["predictions"]["derived_revenue"])
+        alt_mean_ci = alt_ml["reliability_diagnostics"]["uncertainty_semantics"]["confidence_interval_of_mean"]
+
+        config_comparisons_list.append(
+            {
+                "lever": lever_name,
+                "from_value": from_val,
+                "to_value": to_val,
+                "same_spend": round(float(req.spend), 2),
+                "alternative_configuration": {
+                    "campaign_id": alt_hist.get("campaign_id"),
+                    **cfg_dict,
+                },
+                "actual_historical_comparison": {
+                    "data_nature": "ACTUAL_HISTORICAL",
+                    "current_historical_blended_roas": round(hist_blended_roas, 2),
+                    "alternative_historical_blended_roas": round(alt_h_roas, 2),
+                    "historical_roas_difference": round(alt_h_roas - hist_blended_roas, 4),
+                    "current_historical_mean_conversions": round(hist_mean_conv, 2),
+                    "alternative_historical_mean_conversions": round(alt_h_conv, 2),
+                    "historical_conversions_difference": round(alt_h_conv - hist_mean_conv, 4),
+                    "current_historical_mean_ctr": round(hist_mean_ctr, 2),
+                    "alternative_historical_mean_ctr": round(alt_h_ctr, 2),
+                    "historical_ctr_difference": round(alt_h_ctr - hist_mean_ctr, 4),
+                },
+                "model_estimate": {
+                    "data_nature": "ESTIMATED_ML",
+                    "model_version": meta["model_version"],
+                    "current_predicted_roas": pred_roas,
+                    "alternative_predicted_roas": alt_p_roas,
+                    "predicted_roas_delta": round(alt_p_roas - pred_roas, 4),
+                    "current_predicted_conversions": pred_conv,
+                    "alternative_predicted_conversions": alt_p_conv,
+                    "predicted_conversions_delta": round(alt_p_conv - pred_conv, 4),
+                    "current_estimated_revenue": ml_derived_rev,
+                    "alternative_estimated_revenue": alt_p_rev,
+                    "estimated_revenue_delta": round(alt_p_rev - ml_derived_rev, 2),
+                },
+                "supporting_observations": alt_obs,
+                "sample_size": {
+                    "current_configuration_observations": obs_count,
+                    "alternative_configuration_observations": alt_obs,
+                    "training_weeks_per_configuration": 40,
+                },
+                "uncertainty": {
+                    "uncertainty_interval_provided": False,
+                    "confidence_interval_of_historical_mean_provided": alt_mean_ci["provided"],
+                    "alternative_historical_roas_mean_ci95": alt_mean_ci["historical_roas_mean_ci95"],
+                    "alternative_historical_conversions_mean_ci95": alt_mean_ci["historical_conversions_mean_ci95"],
+                    "semantics_note": (
+                        "Khoảng CI 95% ở đây là khoảng tin cậy của trung bình lịch sử cấu hình (Confidence Interval of Mean), "
+                        "KHÔNG phải khoảng dự đoán cho một tuần tương lai đơn lẻ (uncertainty_interval_provided = False)."
+                    ),
+                },
+                "limitations": [
+                    (
+                        f"Sự chênh lệch lịch sử và dự báo ML khi đổi {lever_name} từ {from_val} sang {to_val} "
+                        "là so sánh quan sát mô tả (observational difference), KHÔNG phải kết luận nhân quả (non-causal)."
+                    ),
+                    "Revenue được tính dẫn xuất (Spend × ROAS).",
+                ],
+            }
+        )
+
+    configuration_comparison = {
+        "fixed_spend": round(float(req.spend), 2),
+        "baseline_configuration": {
+            "campaign_id": hist_ref.get("campaign_id"),
+            "funnel": funnel,
+            "retargeting": retargeting,
+            "audience": audience,
+            "creative": creative,
+        },
+        "evaluated_levers": ["Funnel", "Audience", "Retargeting", "Creative"],
+        "comparisons": config_comparisons_list,
+        "non_causal_configuration_disclaimer": (
+            "So sánh giữa các cấu hình phản ánh sự khác biệt quan sát được trong dữ liệu lịch sử và ước lượng của mô hình "
+            "Ridge v2.0.0; không biến chênh lệch lịch sử thành tác động nhân quả (causal impact) khi chưa qua thử nghiệm A/B."
+        ),
+    }
+    return configuration_comparison, config_comparisons_list
+
+
+def _build_suggested_alternatives(
+    *,
+    req: WhatIfScenarioRequest,
+    funnel: str,
+    retargeting: str,
+    audience: str,
+    creative: str,
+    aud_used: int,
+    pred_roas: float,
+    pred_conv: float,
+    hist_spend_min: float,
+    hist_spend_max: float,
+    is_global_out: bool,
+    is_config_out: bool,
+    config_comparisons_list: list[dict[str, Any]],
+    db: Session | None,
+) -> list[dict[str, Any]]:
+    """Suggest up to 2 better alternative configurations or clamp out-of-range spend to historical bounds."""
+    recommended_alternatives: list[dict[str, Any]] = []
+    safe_spend = round(min(max(req.spend, hist_spend_min), hist_spend_max), 2)
+    for cmp_item in config_comparisons_list:
+        me = cmp_item["model_estimate"]
+        d_roas = float(me["predicted_roas_delta"])
+        d_conv = float(me["predicted_conversions_delta"])
+        if d_roas >= 0.05 or d_conv >= 0.15:
+            alt_cfg = cmp_item["alternative_configuration"]
+            recommended_alternatives.append(
+                {
+                    "title": f"Đổi {cmp_item['lever']}: {cmp_item['from_value']} → {cmp_item['to_value']}",
+                    "funnel": alt_cfg["funnel"],
+                    "retargeting": alt_cfg["retargeting"],
+                    "audience": alt_cfg["audience"],
+                    "creative": alt_cfg["creative"],
+                    "suggested_spend": safe_spend if (is_global_out or is_config_out) else round(req.spend, 2),
+                    "predicted_roas": me["alternative_predicted_roas"],
+                    "predicted_roas_delta": round(d_roas, 4),
+                    "predicted_conversions": me["alternative_predicted_conversions"],
+                    "predicted_conversions_delta": round(d_conv, 4),
+                    "reason": (
+                        f"Ước lượng mô hình cải thiện ROAS {d_roas:+.2f}x và chuyển đổi {d_conv:+.2f}/tuần "
+                        "(so sánh quan sát trên Ridge v2.0.0, cần kiểm chứng A/B)."
+                    ),
+                }
+            )
+    if retargeting == "Standard" and creative == "Low":
+        combo_ml = predict_campaign_outcomes(
+            CampaignPredictionRequest(
+                funnel=funnel,
+                retargeting="Dynamic",
+                audience=audience,
+                creative="High",
+                spend=safe_spend if (is_global_out or is_config_out) else req.spend,
+                audience_size=aud_used,
+                prediction_mode="configuration_estimate",
+            ),
+            db=db,
+        )
+        c_roas = float(combo_ml["predictions"]["predicted_roas"])
+        c_conv = float(combo_ml["predictions"]["predicted_conversions"])
+        recommended_alternatives.append(
+            {
+                "title": "Nâng cấp đồng thời Dynamic Retargeting + Creative High",
+                "funnel": funnel,
+                "retargeting": "Dynamic",
+                "audience": audience,
+                "creative": "High",
+                "suggested_spend": safe_spend if (is_global_out or is_config_out) else round(req.spend, 2),
+                "predicted_roas": c_roas,
+                "predicted_roas_delta": round(c_roas - pred_roas, 4),
+                "predicted_conversions": c_conv,
+                "predicted_conversions_delta": round(c_conv - pred_conv, 4),
+                "reason": (
+                    f"Kết hợp hai đòn bẩy mạnh nhất trong dữ liệu quan sát: ROAS {c_roas - pred_roas:+.2f}x, "
+                    f"chuyển đổi {c_conv - pred_conv:+.2f}/tuần."
+                ),
+            }
+        )
+    recommended_alternatives.sort(
+        key=lambda x: (x["predicted_roas_delta"] + x["predicted_conversions_delta"]),
+        reverse=True,
+    )
+    recommended_alternatives = recommended_alternatives[:2]
+    if (is_global_out or is_config_out) and not recommended_alternatives:
+        recommended_alternatives.append(
+            {
+                "title": f"Đưa ngân sách về biên lịch sử an toàn (${safe_spend:.2f}/tuần)",
+                "funnel": funnel,
+                "retargeting": retargeting,
+                "audience": audience,
+                "creative": creative,
+                "suggested_spend": safe_spend,
+                "predicted_roas": pred_roas,
+                "predicted_roas_delta": 0.0,
+                "predicted_conversions": pred_conv,
+                "predicted_conversions_delta": 0.0,
+                "reason": (
+                    f"Ngân sách hiện tại (${req.spend:.2f}) vượt miền quan sát lịch sử "
+                    f"[${hist_spend_min:.2f}, ${hist_spend_max:.2f}]; kéo về biên an toàn giúp tránh ngoại suy."
+                ),
+            }
+        )
+    return recommended_alternatives
+
+
 def run_what_if_scenario(
     req: WhatIfScenarioRequest,
     db: Session | None = None,
 ) -> dict[str, Any]:
-    """Execute a complete What-If Scenario exploration separating Observed, Reference Math, ML Predicted, and Decision outputs."""
+    """Run What-If scenario exploration separating Observed, Reference Math, ML Predicted, and Decision outputs."""
     assert_owned_database(db)
     bundle = load_ml_bundle(db=db)
     config_lookup = bundle["config_lookup"]
@@ -909,198 +1244,46 @@ def run_what_if_scenario(
         },
     }
 
-    # 6. Multi-Tier Budget Scenario Comparison on the Same Configuration
-    raw_tiers = req.comparison_spend_tiers if req.comparison_spend_tiers else [200.0, 300.0, 400.0]
-    spend_tiers_sorted = sorted({round(float(s), 2) for s in raw_tiers if float(s) > 0} | {round(float(req.spend), 2)})
-    budget_tiers_evaluated: list[dict[str, Any]] = []
-    for s_tier in spend_tiers_sorted:
-        tier_ml = (
-            ml_res
-            if abs(s_tier - round(float(req.spend), 2)) < 1e-6 and req.prediction_mode == "configuration_estimate"
-            else predict_campaign_outcomes(
-                CampaignPredictionRequest(
-                    funnel=funnel,
-                    retargeting=retargeting,
-                    audience=audience,
-                    creative=creative,
-                    spend=s_tier,
-                    audience_size=aud_used,
-                    prediction_mode="configuration_estimate",
-                ),
-                db=db,
-            )
-        )
-        tier_rel = tier_ml["reliability_diagnostics"]
-        budget_tiers_evaluated.append(
-            {
-                "spend": s_tier,
-                "is_current_scenario_spend": bool(abs(s_tier - round(float(req.spend), 2)) < 1e-6),
-                "estimated_conversions": tier_ml["predictions"]["predicted_conversions"],
-                "estimated_roas": tier_ml["predictions"]["predicted_roas"],
-                "estimated_revenue": tier_ml["predictions"]["derived_revenue"],
-                "estimated_ml_data_nature": "ESTIMATED_ML",
-                "reference_roas": round(ref_roas_used, 2),
-                "simulated_formula_revenue": round(s_tier * ref_roas_used, 2),
-                "simulated_formula_data_nature": "SIMULATED_FORMULA_MATH",
-                "model_version": meta["model_version"],
-                "historical_spend_range": {
-                    "config_historical_spend_range": [round(hist_spend_min, 2), round(hist_spend_max, 2)],
-                    "global_historical_spend_range": [round(global_min, 2), round(global_max, 2)],
-                },
-                "reliability_status": tier_rel["reliability_status"],
-                "triggered_reliability_flags": tier_rel["triggered_reliability_flags"],
-                "extrapolation_warnings": tier_ml["warnings"],
-            }
-        )
+    # 6. Multi-tier budget scenario comparison on the same configuration
+    budget_scenario_comparison = _build_budget_tier_comparisons(
+        req=req,
+        funnel=funnel,
+        retargeting=retargeting,
+        audience=audience,
+        creative=creative,
+        aud_used=aud_used,
+        ml_res=ml_res,
+        hist_ref=hist_ref,
+        meta=meta,
+        ref_roas_used=ref_roas_used,
+        hist_spend_min=hist_spend_min,
+        hist_spend_max=hist_spend_max,
+        global_min=global_min,
+        global_max=global_max,
+        db=db,
+    )
 
-    budget_scenario_comparison = {
-        "configuration_fixed": {
-            "campaign_id": hist_ref.get("campaign_id"),
-            "funnel": funnel,
-            "retargeting": retargeting,
-            "audience": audience,
-            "creative": creative,
-            "audience_size": aud_used,
-        },
-        "model_version": meta["model_version"],
-        "historical_spend_range": {
-            "config_historical_spend_range": [round(hist_spend_min, 2), round(hist_spend_max, 2)],
-            "global_historical_spend_range": [round(global_min, 2), round(global_max, 2)],
-        },
-        "spend_tiers": budget_tiers_evaluated,
-        "non_causal_budget_disclaimer": (
-            "Trong dữ liệu lịch sử đã quan sát, hệ số tương quan tuyến tính nội bộ cấu hình giữa Spend và ROAS gần bằng 0 "
-            "và mô hình Ridge v2.0.0 gán hệ số dự đoán xấp xỉ 0 cho Spend. Hệ thống KHÔNG khẳng định việc tăng Spend "
-            "sẽ gây ra mức tăng Revenue hoặc Conversions tương ứng ngoài thực tế."
-        ),
-    }
+    # 7. Configuration comparison across Funnel, Audience, Retargeting, and Creative at fixed spend
+    configuration_comparison, config_comparisons_list = _build_config_factor_comparisons(
+        req=req,
+        funnel=funnel,
+        retargeting=retargeting,
+        audience=audience,
+        creative=creative,
+        aud_used=aud_used,
+        hist_ref=hist_ref,
+        meta=meta,
+        obs_count=obs_count,
+        hist_blended_roas=hist_blended_roas,
+        hist_mean_conv=hist_mean_conv,
+        hist_mean_ctr=hist_mean_ctr,
+        pred_roas=pred_roas,
+        pred_conv=pred_conv,
+        ml_derived_rev=ml_derived_rev,
+        db=db,
+    )
 
-    # 7. Configuration Comparison across all 4 factors (Funnel, Audience, Retargeting, Creative) at Same Spend
-    factor_alternatives: list[tuple[str, str, str, dict[str, str]]] = []
-    for f_alt in sorted(ALLOWED_FUNNELS):
-        if f_alt != funnel:
-            factor_alternatives.append(
-                ("Funnel", funnel, f_alt, {"funnel": f_alt, "retargeting": retargeting, "audience": audience, "creative": creative})
-            )
-    for a_alt in sorted(ALLOWED_AUDIENCES):
-        if a_alt != audience:
-            factor_alternatives.append(
-                ("Audience", audience, a_alt, {"funnel": funnel, "retargeting": retargeting, "audience": a_alt, "creative": creative})
-            )
-    for r_alt in sorted(ALLOWED_RETARGETING):
-        if r_alt != retargeting:
-            factor_alternatives.append(
-                ("Retargeting", retargeting, r_alt, {"funnel": funnel, "retargeting": r_alt, "audience": audience, "creative": creative})
-            )
-    for c_alt in sorted(ALLOWED_CREATIVES):
-        if c_alt != creative:
-            factor_alternatives.append(
-                ("Creative", creative, c_alt, {"funnel": funnel, "retargeting": retargeting, "audience": audience, "creative": c_alt})
-            )
-
-    config_comparisons_list: list[dict[str, Any]] = []
-    for lever_name, from_val, to_val, cfg_dict in factor_alternatives:
-        alt_ml = predict_campaign_outcomes(
-            CampaignPredictionRequest(
-                funnel=cfg_dict["funnel"],
-                retargeting=cfg_dict["retargeting"],
-                audience=cfg_dict["audience"],
-                creative=cfg_dict["creative"],
-                spend=req.spend,
-                audience_size=aud_used,
-                prediction_mode="configuration_estimate",
-            ),
-            db=db,
-        )
-        alt_hist = alt_ml["historical_reference"]
-        alt_obs = int(alt_hist.get("observations", 0))
-        alt_h_roas = float(alt_hist.get("historical_blended_roas", 0.0))
-        alt_h_conv = float(alt_hist.get("historical_mean_conversions", 0.0))
-        alt_h_ctr = float(alt_hist.get("historical_mean_ctr", 0.0))
-        alt_p_roas = float(alt_ml["predictions"]["predicted_roas"])
-        alt_p_conv = float(alt_ml["predictions"]["predicted_conversions"])
-        alt_p_rev = float(alt_ml["predictions"]["derived_revenue"])
-        alt_mean_ci = alt_ml["reliability_diagnostics"]["uncertainty_semantics"]["confidence_interval_of_mean"]
-
-        config_comparisons_list.append(
-            {
-                "lever": lever_name,
-                "from_value": from_val,
-                "to_value": to_val,
-                "same_spend": round(float(req.spend), 2),
-                "alternative_configuration": {
-                    "campaign_id": alt_hist.get("campaign_id"),
-                    **cfg_dict,
-                },
-                "actual_historical_comparison": {
-                    "data_nature": "ACTUAL_HISTORICAL",
-                    "current_historical_blended_roas": round(hist_blended_roas, 2),
-                    "alternative_historical_blended_roas": round(alt_h_roas, 2),
-                    "historical_roas_difference": round(alt_h_roas - hist_blended_roas, 4),
-                    "current_historical_mean_conversions": round(hist_mean_conv, 2),
-                    "alternative_historical_mean_conversions": round(alt_h_conv, 2),
-                    "historical_conversions_difference": round(alt_h_conv - hist_mean_conv, 4),
-                    "current_historical_mean_ctr": round(hist_mean_ctr, 2),
-                    "alternative_historical_mean_ctr": round(alt_h_ctr, 2),
-                    "historical_ctr_difference": round(alt_h_ctr - hist_mean_ctr, 4),
-                },
-                "model_estimate": {
-                    "data_nature": "ESTIMATED_ML",
-                    "model_version": meta["model_version"],
-                    "current_predicted_roas": pred_roas,
-                    "alternative_predicted_roas": alt_p_roas,
-                    "predicted_roas_delta": round(alt_p_roas - pred_roas, 4),
-                    "current_predicted_conversions": pred_conv,
-                    "alternative_predicted_conversions": alt_p_conv,
-                    "predicted_conversions_delta": round(alt_p_conv - pred_conv, 4),
-                    "current_estimated_revenue": ml_derived_rev,
-                    "alternative_estimated_revenue": alt_p_rev,
-                    "estimated_revenue_delta": round(alt_p_rev - ml_derived_rev, 2),
-                },
-                "supporting_observations": alt_obs,
-                "sample_size": {
-                    "current_configuration_observations": obs_count,
-                    "alternative_configuration_observations": alt_obs,
-                    "training_weeks_per_configuration": 40,
-                },
-                "uncertainty": {
-                    "uncertainty_interval_provided": False,
-                    "confidence_interval_of_historical_mean_provided": alt_mean_ci["provided"],
-                    "alternative_historical_roas_mean_ci95": alt_mean_ci["historical_roas_mean_ci95"],
-                    "alternative_historical_conversions_mean_ci95": alt_mean_ci["historical_conversions_mean_ci95"],
-                    "semantics_note": (
-                        "Khoảng CI 95% ở đây là khoảng tin cậy của trung bình lịch sử cấu hình (Confidence Interval of Mean), "
-                        "KHÔNG phải khoảng dự đoán cho một tuần tương lai đơn lẻ (uncertainty_interval_provided = False)."
-                    ),
-                },
-                "limitations": [
-                    (
-                        f"Sự chênh lệch lịch sử và dự báo ML khi đổi {lever_name} từ {from_val} sang {to_val} "
-                        "là so sánh quan sát mô tả (observational difference), KHÔNG phải kết luận nhân quả (non-causal)."
-                    ),
-                    "Revenue được tính dẫn xuất (Spend × ROAS).",
-                ],
-            }
-        )
-
-    configuration_comparison = {
-        "fixed_spend": round(float(req.spend), 2),
-        "baseline_configuration": {
-            "campaign_id": hist_ref.get("campaign_id"),
-            "funnel": funnel,
-            "retargeting": retargeting,
-            "audience": audience,
-            "creative": creative,
-        },
-        "evaluated_levers": ["Funnel", "Audience", "Retargeting", "Creative"],
-        "comparisons": config_comparisons_list,
-        "non_causal_configuration_disclaimer": (
-            "So sánh giữa các cấu hình phản ánh sự khác biệt quan sát được trong dữ liệu lịch sử và ước lượng của mô hình "
-            "Ridge v2.0.0; không biến chênh lệch lịch sử thành tác động nhân quả (causal impact) khi chưa qua thử nghiệm A/B."
-        ),
-    }
-
-    # 8. Scenario Comparison Clarity (Strict separation of ACTUAL_HISTORICAL, SIMULATED_FORMULA_MATH, ESTIMATED_ML)
+    # 8. Scenario comparison metadata separating ACTUAL_HISTORICAL, SIMULATED_FORMULA_MATH, and ESTIMATED_ML
     scenario_comparison_clarity = {
         "strict_separation_enforced": True,
         "result_types": {
@@ -1126,90 +1309,22 @@ def run_what_if_scenario(
     is_global_out = req.spend < global_min or req.spend > global_max
     is_config_out = req.spend < hist_spend_min or req.spend > hist_spend_max
 
-    # Auto-suggest up to 2 better alternative configurations/spend plans within safe historical range
-    recommended_alternatives: list[dict[str, Any]] = []
-    safe_spend = round(min(max(req.spend, hist_spend_min), hist_spend_max), 2)
-    for cmp_item in config_comparisons_list:
-        me = cmp_item["model_estimate"]
-        d_roas = float(me["predicted_roas_delta"])
-        d_conv = float(me["predicted_conversions_delta"])
-        if d_roas >= 0.05 or d_conv >= 0.15:
-            alt_cfg = cmp_item["alternative_configuration"]
-            recommended_alternatives.append(
-                {
-                    "title": f"Đổi {cmp_item['lever']}: {cmp_item['from_value']} → {cmp_item['to_value']}",
-                    "funnel": alt_cfg["funnel"],
-                    "retargeting": alt_cfg["retargeting"],
-                    "audience": alt_cfg["audience"],
-                    "creative": alt_cfg["creative"],
-                    "suggested_spend": safe_spend if (is_global_out or is_config_out) else round(req.spend, 2),
-                    "predicted_roas": me["alternative_predicted_roas"],
-                    "predicted_roas_delta": round(d_roas, 4),
-                    "predicted_conversions": me["alternative_predicted_conversions"],
-                    "predicted_conversions_delta": round(d_conv, 4),
-                    "reason": (
-                        f"Ước lượng mô hình cải thiện ROAS {d_roas:+.2f}x và chuyển đổi {d_conv:+.2f}/tuần "
-                        "(so sánh quan sát trên Ridge v2.0.0, cần kiểm chứng A/B)."
-                    ),
-                }
-            )
-    if retargeting == "Standard" and creative == "Low":
-        combo_ml = predict_campaign_outcomes(
-            CampaignPredictionRequest(
-                funnel=funnel,
-                retargeting="Dynamic",
-                audience=audience,
-                creative="High",
-                spend=safe_spend if (is_global_out or is_config_out) else req.spend,
-                audience_size=aud_used,
-                prediction_mode="configuration_estimate",
-            ),
-            db=db,
-        )
-        c_roas = float(combo_ml["predictions"]["predicted_roas"])
-        c_conv = float(combo_ml["predictions"]["predicted_conversions"])
-        recommended_alternatives.append(
-            {
-                "title": "Nâng cấp đồng thời Dynamic Retargeting + Creative High",
-                "funnel": funnel,
-                "retargeting": "Dynamic",
-                "audience": audience,
-                "creative": "High",
-                "suggested_spend": safe_spend if (is_global_out or is_config_out) else round(req.spend, 2),
-                "predicted_roas": c_roas,
-                "predicted_roas_delta": round(c_roas - pred_roas, 4),
-                "predicted_conversions": c_conv,
-                "predicted_conversions_delta": round(c_conv - pred_conv, 4),
-                "reason": (
-                    f"Kết hợp hai đòn bẩy mạnh nhất trong dữ liệu quan sát: ROAS {c_roas - pred_roas:+.2f}x, "
-                    f"chuyển đổi {c_conv - pred_conv:+.2f}/tuần."
-                ),
-            }
-        )
-    recommended_alternatives.sort(
-        key=lambda x: (x["predicted_roas_delta"] + x["predicted_conversions_delta"]),
-        reverse=True,
+    recommended_alternatives = _build_suggested_alternatives(
+        req=req,
+        funnel=funnel,
+        retargeting=retargeting,
+        audience=audience,
+        creative=creative,
+        aud_used=aud_used,
+        pred_roas=pred_roas,
+        pred_conv=pred_conv,
+        hist_spend_min=hist_spend_min,
+        hist_spend_max=hist_spend_max,
+        is_global_out=is_global_out,
+        is_config_out=is_config_out,
+        config_comparisons_list=config_comparisons_list,
+        db=db,
     )
-    recommended_alternatives = recommended_alternatives[:2]
-    if (is_global_out or is_config_out) and not recommended_alternatives:
-        recommended_alternatives.append(
-            {
-                "title": f"Đưa ngân sách về biên lịch sử an toàn (${safe_spend:.2f}/tuần)",
-                "funnel": funnel,
-                "retargeting": retargeting,
-                "audience": audience,
-                "creative": creative,
-                "suggested_spend": safe_spend,
-                "predicted_roas": pred_roas,
-                "predicted_roas_delta": 0.0,
-                "predicted_conversions": pred_conv,
-                "predicted_conversions_delta": 0.0,
-                "reason": (
-                    f"Ngân sách hiện tại (${req.spend:.2f}) vượt miền quan sát lịch sử "
-                    f"[${hist_spend_min:.2f}, ${hist_spend_max:.2f}]; kéo về biên an toàn giúp tránh ngoại suy."
-                ),
-            }
-        )
 
     readiness_status = ml_res["status"]
     if obs_count < 12 and readiness_status == "READY":

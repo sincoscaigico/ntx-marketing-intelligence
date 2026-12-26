@@ -480,29 +480,6 @@ def resolve_slow_query_threshold_ms() -> float:
         return 500.0
 
 
-def _extract_single_query_param(query: dict[str, Any], param_name: str, *, lowercase: bool = False) -> str | None:
-    """Extract a single query param from SQLAlchemy URL.query, rejecting conflicting duplicates."""
-    if param_name not in query:
-        return None
-    raw = query[param_name]
-    if isinstance(raw, (list, tuple)):
-        values = [str(v).strip() for v in raw if str(v).strip()]
-        if lowercase:
-            values = [v.lower() for v in values]
-        unique = list(dict.fromkeys(values))
-        if not unique:
-            return None
-        if len(unique) > 1:
-            raise ValueError(
-                f"Conflicting duplicate '{param_name}' query parameters in PostgreSQL DATABASE_URL."
-            )
-        return unique[0]
-    cleaned = str(raw).strip()
-    if not cleaned:
-        return None
-    return cleaned.lower() if lowercase else cleaned
-
-
 def resolve_postgres_tls_config(database_url: str, *, sslmode: str | None = None,
                                 sslrootcert: str | None = None,
                                 require_tls: bool | None = None) -> dict[str, Any]:

@@ -870,19 +870,11 @@ _SEGMENTATION_CACHE_LOCK = threading.Lock()
 _SEGMENTATION_CACHE: dict[tuple[int, str, int], dict[str, Any]] = {}
 
 
-def clear_segmentation_cache() -> None:
-    """Clear deterministic K-Means segmentation cache (for tests or dataset reset)."""
-    with _SEGMENTATION_CACHE_LOCK:
-        _SEGMENTATION_CACHE.clear()
-
-
 def segment_campaign_configurations(db: Session) -> dict[str, Any]:
-    """Cluster campaign configurations (unit = Campaign_ID, never customers) on the active DatasetImport.
+    """Cluster campaign configurations (unit = Campaign_ID) on the active DatasetImport.
 
- Selects optimal K in {2, 3, 4} via Silhouette Score on standardized configuration-level
- behavioral summaries.
- M6.3D H4: Deterministically caches results keyed by `(active_import.id, source_sha256, weekly_row_count)`,
- auto-invalidating whenever a different dataset activates or row counts change.
+    Selects optimal K in {2, 3, 4} via Silhouette Score on standardized configuration-level
+    summaries. Caches results keyed by (active_import.id, source_sha256, weekly_row_count).
     """
     assert_owned_database(db)
     active_import = get_active_dataset_import(db)

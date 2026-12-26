@@ -390,29 +390,6 @@ def verify_refresh_token_hash(raw_token: str, stored_hash: str) -> bool:
     return hmac.compare_digest(hash_token_sha256(raw_token), stored_hash)
 
 
-def revoke_token(
-    token: str,
-    db: Optional[Session] = None,
-    *,
-    actor_user_id: Optional[int] = None,
-    actor_role: str = "AUTHENTICATED",
-    reason: str = "USER_LOGOUT",
-    ip_address: Optional[str] = None,
-    user_agent: Optional[str] = None,
-    record_logout_audit: bool = False,
-) -> bool:
-    """Commit a standalone access-token revocation and its audit."""
-    if db is None:
-        raise PreconnectSafetyError("Token revocation requires a database transaction.")
-    jti = stage_token_revocation(
-        token, db, actor_user_id=actor_user_id, actor_role=actor_role, reason=reason,
-        ip_address=ip_address, user_agent=user_agent, record_logout_audit=record_logout_audit,
-    )
-    if jti is not None:
-        commit_token_revocation(db, jti)
-    return jti is not None
-
-
 def stage_token_revocation(
     token: str,
     db: Session,
