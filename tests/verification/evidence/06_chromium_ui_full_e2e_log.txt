@@ -1,26 +1,29 @@
-Created At: 2026-12-25T12:29:53+07:00
-Completed At: 2026-12-25T12:30:00+07:00
-Command exited with code 0.
+Timestamp: 2026-12-27 00:12:21 +07:00
+Commit: 3f2defb
+Environment: Vite localhost:5173 + FastAPI 127.0.0.1:8000 (isolated backend/local_demo.db)
+Command: NTX_FRONTEND_URL=http://localhost:5173 NTX_QA_ACCOUNTS_FILE=<temp> node tests/verification/verify_e2e_ui_full.mjs
+Exit Code: 0
 
-Command output:
-[PASS] KAG-01 GET /analytics/external/kag-options (ANALYST 200)
-[PASS] KAG-02 POST /analytics/external/kag-predict (ANALYST 200, 80 combos, Top 3 >=33 ads)
-[PASS] KAG-03 Extrapolation & high-CPA guardrail warnings triggered (SALES_MANAGER 200)
-[PASS] KAG-04 Invalid interest rejected (422)
-[PASS] KAG-05 SALES_STAFF blocked from analytics KAG predict (403)
-[PASS] CRM-01 GET /crm/employees (SALES_MANAGER 200)
-[PASS] CRM-02 POST /crm/accounts (201)
-[PASS] CRM-03 PATCH /crm/accounts/{id} (200)
-[PASS] CRM-04 POST /crm/accounts/{id}/assign (200)
-[PASS] CRM-05 SALES_STAFF blocked from assigning account owner (403)
-[PASS] CRM-06 POST /crm/accounts/{id}/contacts (201)
-[PASS] CRM-07 PATCH /crm/contacts/{id} (200)
-[PASS] CRM-08 POST /crm/leads (201 + lead_intelligence present)
-[PASS] CRM-09 PATCH /crm/leads/{id} (200 + updated value persisted)
-[PASS] CRM-10 GET /crm/leads/{id} returns lead_intelligence score & reasons
-[PASS] CRM-11 ADMIN blocked from ordinary CRM write without override (403)
-[PASS] CRM-12 MARKETING_ANALYST blocked from CRM (403)
-[PASS] LOCK-01 Both /ml/benchmarks and /ml/benchmark locked HTTP 503
-[PASS] AUDIT-01 Admin audit logs recorded recent CRM mutations
+[PASS] UI-01 Public Home renders & hero-banner.png loads cleanly
+[PASS] UI-02 Public Projects renders & project-banner.png loads cleanly
+[PASS] UI-03 Login MARKETING_ANALYST
+[PASS] UI-04 KAG Tab renders Predictor form
+[PASS] UI-05 KAG Predictor runs live & displays Top 3 high-support recommendations
+[PASS] UI-06 Login SALES_MANAGER
+[PASS] UI-07 SALES_MANAGER sees '+ Tạo doanh nghiệp' button
+[PASS] UI-08 Create Account modal submits to PostgreSQL & refreshes list
+[PASS] UI-09 Account Detail shows Edit, Assign Owner, + Add Contact & Edit Contact — link=true edit=true assign=true addCt=true editCt=true
+[PASS] UI-10 SALES_MANAGER sees '+ Tạo Lead mới' button
+[PASS] UI-11 Lead Detail shows 'Chỉnh sửa' button & 'Ưu tiên & SLA' intelligence card
+[PASS] UI-12 Login SALES_STAFF (sales1)
+[PASS] UI-13 SALES_STAFF sees '+ Tạo doanh nghiệp'
+[PASS] UI-14 SALES_STAFF sees '+ Tạo Lead mới'
+[PASS] UI-15 Login ADMIN
+[PASS] UI-16 ADMIN does NOT see '+ Tạo doanh nghiệp' (strict oversight)
+[PASS] UI-17 ADMIN does NOT see '+ Tạo Lead mới' (strict oversight)
+[PASS] UI-18 Zero console.error messages
+[PASS] UI-19 Zero uncaught JS exceptions
+[PASS] UI-20 Zero HTTP 5xx server errors
+[PASS] UI-21 Zero calls to locked /ml/benchmarks
 
-ALL NEW FEATURES + CRUD + RBAC + AUDIT LIVE API CHECKS PASSED: 19/19
+FULL SYSTEM CHROMIUM UI E2E SUMMARY: 21/21 PASS | FAIL=0

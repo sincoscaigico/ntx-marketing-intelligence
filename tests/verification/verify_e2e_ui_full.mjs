@@ -205,12 +205,12 @@ try {
   // 2. MARKETING_ANALYST -> Analytics KAG Tab -> Live Predict & Top 3
   check("UI-03 Login MARKETING_ANALYST", await login(cdp, "analyst@mip.vn"));
   await spaNavigate(cdp, "/internal/analytics");
-  await waitForText(cdp, "Đối chứng");
-  await clickButtonByText(cdp, "Đối chứng");
-  const kagTabReady = await waitForText(cdp, "Dự báo & Gợi ý nhắm mục tiêu");
+  await waitForText(cdp, "Đối chứng Facebook Ads (KAG)");
+  await clickButtonByText(cdp, "Đối chứng Facebook Ads (KAG)");
+  const kagTabReady = await waitForText(cdp, "Dự báo & Gợi ý thử nghiệm nhắm mục tiêu");
   check("UI-04 KAG Tab renders Predictor form", kagTabReady);
   await clickButtonByText(cdp, "Dự báo & Gợi ý");
-  const kagResultReady = await waitForText(cdp, "Top 3 tệp mục tiêu tối ưu");
+  const kagResultReady = await waitForText(cdp, "3 phân khúc gợi ý thử nghiệm");
   check("UI-05 KAG Predictor runs live & displays Top 3 high-support recommendations", kagResultReady);
 
   // 3. SALES_MANAGER -> Accounts Create/Edit/Assign + Contacts + Leads Create/Edit + Lead Priority/SLA card
@@ -265,11 +265,18 @@ try {
   check("UI-10 SALES_MANAGER sees '+ Tạo Lead mới' button", await hasButtonText(cdp, "+ Tạo Lead mới"));
 
   // Open first lead detail and verify Edit button + Priority/SLA card
-  await cdp.eval(`(() => {
-    const a = Array.from(document.querySelectorAll("a")).find((el) => el.getAttribute("href")?.startsWith("/internal/crm/leads/"));
-    if (a) a.click();
-  })()`);
-  const leadDetailOk = (await waitForText(cdp, "Ưu tiên & SLA:")) && (await hasButtonText(cdp, "Chỉnh sửa"));
+  let clickedLeadLink = false;
+  for (let i = 0; i < 40; i++) {
+    clickedLeadLink = await cdp.eval(`(() => {
+      const a = Array.from(document.querySelectorAll('a[href^="/internal/crm/leads/"]'))[0];
+      if (!a) return false;
+      a.click();
+      return true;
+    })()`);
+    if (clickedLeadLink) break;
+    await sleep(250);
+  }
+  const leadDetailOk = clickedLeadLink && (await waitForText(cdp, "Ưu tiên & SLA:")) && (await hasButtonText(cdp, "Chỉnh sửa"));
   check("UI-11 Lead Detail shows 'Chỉnh sửa' button & 'Ưu tiên & SLA' intelligence card", leadDetailOk);
 
   // 4. SALES_STAFF -> sees Create buttons, does NOT see Assign button
