@@ -18,7 +18,7 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_PATH = REPO_ROOT / "docker-compose.yml"
 ENV_EXAMPLE_PATH = REPO_ROOT / ".env.docker.example"
-GUIDE_PATH = REPO_ROOT / "docs" / "M6_3E_3_CONTAINERIZATION_GUIDE.md"
+GUIDE_PATH = REPO_ROOT / "docs" / "operations" / "containerization_guide.md"
 GITIGNORE_PATH = REPO_ROOT / ".gitignore"
 
 
@@ -56,7 +56,7 @@ def env_example_kv(env_example_raw: str) -> dict[str, str]:
 
 @pytest.fixture(scope="module")
 def guide_raw() -> str:
-    assert GUIDE_PATH.is_file(), "docs/M6_3E_3_CONTAINERIZATION_GUIDE.md must exist"
+    assert GUIDE_PATH.is_file(), "docs/operations/containerization_guide.md must exist"
     return GUIDE_PATH.read_text(encoding="utf-8")
 
 

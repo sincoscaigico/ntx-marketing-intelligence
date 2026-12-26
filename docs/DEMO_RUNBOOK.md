@@ -1,342 +1,132 @@
-# Marketing Intelligence Platform (MIP) — Academic Demo Runbook
+# NTX — Marketing Intelligence Platform: Demo & Verification Runbook
 
-> - **Document Role:** Reproducible, Safe Local Demonstration Guide for Academic Defense & Presentation
-> - **Frozen Technical Baseline:** Branch `master`, commit `bd9c4b1ea48d8578e9d567d902281093e32ef838`, tag `m6.3e-2-checkpoint` (`2026-12-01`)
-> - **Companion Report:** [`FINAL_ACCEPTANCE_REPORT.md`](./FINAL_ACCEPTANCE_REPORT.md)
+Tài liệu hướng dẫn khởi chạy toàn bộ hệ thống (Backend FastAPI + Frontend React/Vite), thực hiện kịch bản trình diễn 5 bước trọng tâm và chạy các bộ kiểm thử tự động trong kho mã nguồn hiện hành (nhánh `main`).
 
 ---
 
-## 1. Mandatory Safety Rules (Read First)
+## 1. Yêu cầu môi trường & Đường dẫn chung
 
-1. **Always use a disposable SQLite file outside the repository** (for example `%TEMP%\mip_demo.db`).
-2. **NEVER** point `DATABASE_URL` or demo scripts at:
-   - `backend/platform.db` or `backend/demo_platform.db` (protected historical SQLite baselines), or
-   - PostgreSQL port `5433` (`mip_platform`, `mip_platform_test`, `mip_platform_upgrade_test`, `mip_platform_migration_test`).
-3. **NEVER** run Alembic migrations during an academic demo.
-4. **NEVER** commit real credentials, secrets, API keys, or personal data; generate ephemeral session-only passwords/tokens at runtime as shown below.
-5. **Frontend note:** The repository's [`frontend/`](../frontend/package.json) directory is a frozen pre-M1 prototype (`2026-11-21`). Demonstrate the live system via FastAPI interactive Swagger UI (`http://127.0.0.1:8000/docs`) or PowerShell/HTTP requests against the running API.
+Mọi lệnh bên dưới chạy từ thư mục gốc repository (`<REPO_ROOT>`):
 
----
-
-## 2. Environment Prerequisites
-
-- **OS:** Windows (PowerShell 5.1+ or PowerShell 7+)
-- **Python Virtual Environment:** `.venv-codex311` (Python `3.11.9`, dependencies from [`backend/requirements.txt`](../backend/requirements.txt))
-- **Required Read-Only Artifacts (already present in repo):**
-  - Canonical dataset: [`data/raw/Coffeeshop_Personalization_Campaign_Data.csv`](../data/raw/Coffeeshop_Personalization_Campaign_Data.csv) (`36` campaign configs × `52` weeks = `1,872` rows)
-  - Active ML bundle `v2.0.0`: [`backend/artifacts/ml/campaign_ml_bundle_v2.joblib`](../backend/artifacts/ml/campaign_ml_bundle_v2.joblib) and [`backend/artifacts/ml/model_metadata_v2.json`](../backend/artifacts/ml/model_metadata_v2.json)
-- **Windows Virtual-Memory Tip:** Always set `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, and `MKL_NUM_THREADS=1` before running Python/Uvicorn on Windows hosts without a pagefile.
+- **Python:** `3.11+` trong môi trường ảo `.venv` (`pip install -r backend/requirements.txt`)
+- **Node.js:** `20+` & `npm` (cho `frontend/`)
+- **Cơ sở dữ liệu:**
+  - *Chế độ nhanh (SQLite demo cô lập):* `backend/demo_platform.db` qua `backend/scripts/prepare_demo_database.py`
+  - *Chế độ đầy đủ (Docker PostgreSQL 16):* dùng `docker-compose.yml` và `.env.docker.example` (xem [operations/containerization_guide.md](operations/containerization_guide.md))
 
 ---
 
-## 3. Initialize a Disposable Demo Database (Outside Repo)
+## 2. Khởi chạy hệ thống cục bộ
 
-Run the following commands in PowerShell from the repository root (`C:\Users\Asus\Desktop\marketing-intelligence-platform`). Replace every `<...>` placeholder with an ephemeral demo value (passwords must be at least 10 characters; JWT/HMAC secrets at least 32 characters).
+### Bước 1 — Khởi tạo dữ liệu demo cô lập (SQLite hoặc PostgreSQL)
 
+**Cách 1 (Nhanh trên SQLite demo cô lập):**
 ```powershell
-Set-Location "C:\Users\Asus\Desktop\marketing-intelligence-platform"
-
-# 1. Thread caps (Windows stability) and disposable %TEMP% SQLite path
-$env:OPENBLAS_NUM_THREADS = "1"
-$env:OMP_NUM_THREADS = "1"
-$env:MKL_NUM_THREADS = "1"
-
-$py = ".\.venv-codex311\Scripts\python.exe"
-$demoDb = Join-Path $env:TEMP "mip_demo.db"
-$demoDbUrl = "sqlite:///$($demoDb -replace '\\', '/')"
-
-# Clean any prior demo file first
-Remove-Item -Force -ErrorAction SilentlyContinue $demoDb, "$demoDb-wal", "$demoDb-shm"
-
-# 2. Create tables & load canonical 36 x 52 = 1,872 campaign rows (reads CSV read-only)
-& $py ".\backend\scripts\seed_campaigns.py" --database $demoDb --strict-benchmark
-
-# 3. Seed canonical RBAC & CRM catalogs (4 roles, 27 permissions, 41 mappings, 12 sources, 9 services, 8 stages)
-& $py ".\backend\scripts\seed_canonical_catalogs.py" --database-url $demoDbUrl
-
-# 4. Bootstrap an ephemeral demo ADMIN account (reads password from env, never hardcoded)
-$env:MIP_BOOTSTRAP_ADMIN_PASSWORD = "<YOUR_STRONG_DEMO_ADMIN_PASSWORD>"
-& $py ".\backend\scripts\bootstrap_admin.py" `
-    --database $demoDb `
-    --email "demo.admin@example.test" `
-    --full-name "Demo Administrator"
+# PowerShell (Windows) — hoặc dùng .venv/bin/python trên Linux/macOS
+.\.venv\Scripts\python.exe backend/scripts/prepare_demo_database.py
 ```
 
-Expected output highlights:
-- `seed_campaigns.py`: `campaigns_total: 36`, `weekly_rows_total: 1872`, `period_start: 2024-08-04`, `period_end: 2025-07-27`, `missing_campaign_week_slots: 0`.
-- `seed_canonical_catalogs.py`: `roles_total: 4`, `permissions_total: 27`, `role_permissions_total: 41`, `lead_sources_total: 12`, `services_total: 9`, `pipeline_stages_total: 8`.
-- `bootstrap_admin.py`: `Bootstrapped initial ADMIN account: demo.admin@example.test (id=1)`.
-
----
-
-## 4. Start the Backend Server Safely
-
-In the **same** PowerShell terminal (so `$demoDbUrl` and thread caps remain set):
-
+**Cách 2 (PostgreSQL 16 qua Docker Compose):**
 ```powershell
-$env:DATABASE_URL = $demoDbUrl
-$env:MIP_APP_ENV = "development"
-$env:MIP_REQUIRE_POSTGRESQL = "0"
-$env:MIP_JWT_SECRET_KEY = "<YOUR_32_PLUS_CHAR_EPHEMERAL_JWT_SECRET>"
-$env:MIP_INTAKE_HMAC_SECRET = "<YOUR_32_PLUS_CHAR_EPHEMERAL_HMAC_SECRET>"
-$env:MIP_METRICS_ENABLED = "1"
-$env:MIP_METRICS_TOKEN = "<YOUR_EPHEMERAL_METRICS_TOKEN>"
-
-# Optional: set $env:GEMINI_API_KEY only if you want live Gemini narrative prose;
-# leaving it unset safely demonstrates the deterministic structured advisor fallback.
-
-& $py -m uvicorn app.main:app --app-dir .\backend --host 127.0.0.1 --port 8000
+Copy-Item .env.docker.example .env.docker
+docker compose --env-file .env.docker up -d postgres
+docker compose --env-file .env.docker --profile migrate run --rm mip-migrate
+docker compose --env-file .env.docker up -d mip-backend
 ```
 
-Once running:
-- Interactive API docs (Swagger UI): `http://127.0.0.1:8000/docs`
-- Liveness probe: `GET http://127.0.0.1:8000/health/live` → `200 OK` (`{"status": "alive", ...}`)
-- Note on `/health/ready`: returns `503` with `{"database": "connected", "schema_initialized": false}` on a non-Alembic SQLite demo DB because `alembic_version` is intentionally absent (confirming the fail-closed readiness probe).
+### Bước 2 — Khởi động Backend FastAPI (cổng `8000`)
+```powershell
+$env:DATABASE_URL="sqlite:///./backend/demo_platform.db"
+$env:MIP_JWT_SECRET_KEY="demo-local-session-secret-change-in-production-32chars"
+$env:MIP_ENV="development"
+# Tùy chọn: không khai báo GEMINI_API_KEY để dùng chế độ Gợi ý & diễn giải tất định
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+- Health check: `http://127.0.0.1:8000/health`
+- OpenAPI Swagger UI: `http://127.0.0.1:8000/docs`
+
+> **Lưu ý về `GET /api/v1/ml/benchmarks`:** Endpoint so sánh mở rộng giữa các mô hình thử nghiệm được **khóa chủ động (`HTTP 503`)** ở runtime nhằm giữ cố định mô hình sản xuất `Ridge v2.0.0` đã xác thực SHA-256. Không gọi endpoint này trong kịch bản trình diễn.
+
+### Bước 3 — Khởi động Frontend React + Vite (cổng `5173`)
+Mở terminal thứ hai:
+```powershell
+cd frontend
+npm install
+$env:VITE_API_BASE_URL="http://127.0.0.1:8000/api/v1"
+npm run dev -- --host localhost --port 5173
+```
+- Truy cập giao diện web: `http://localhost:5173`
+- Đăng nhập nội bộ: `http://localhost:5173/internal/login`
 
 ---
 
-## 5. Step-by-Step Capability Demonstration
+## 3. Vai trò RBAC & Phạm vi truy cập
 
-Open a **second** PowerShell terminal to run the demonstration flow (or execute the same payloads directly inside `http://127.0.0.1:8000/docs`).
+Hệ thống sử dụng phân quyền phẳng gồm `4` vai trò nội bộ (`27` mã quyền) và `GUEST`:
 
-### Step 5.0 — Authenticate, Provision an Analyst Account & Verify RBAC Isolation
+| Vai trò | Phạm vi chức năng chính |
+|---|---|
+| `GUEST` | Website công khai (`/`), danh mục dịch vụ, dự án, biểu mẫu liên hệ chung & tư vấn B2B (`/lien-he`). |
+| `SALES_STAFF` | CRM (chỉ xem/sửa hồ sơ được phân công; danh bạ dùng chung che thông tin 2 tầng). Bị chặn khỏi Analytics/ML (`403`). |
+| `SALES_MANAGER` | Toàn bộ CRM (tạo/sửa/phân công Doanh nghiệp, Liên hệ, Lead 8 bước, chấm điểm ưu tiên & cảnh báo SLA) + đọc Analytics/ML/DSS + Nhật ký CRM. |
+| `MARKETING_ANALYST` | Phân tích chiến dịch (KPI, EDA, phễu ẩn danh, tab mở rộng KAG), nhập CSV, Dự báo & Giải thích (ML/XAI), Hỗ trợ ra quyết định (What-If/Advisor). Bị chặn khỏi PII của CRM (`403`). |
+| `ADMIN` | Giám sát toàn hệ thống, nhật ký kiểm toán toàn cục và mô phỏng quản trị IAM/RBAC trên giao diện. |
 
+*(Tài khoản demo được khởi tạo tường minh qua CLI seed trong môi trường cục bộ; không lưu mật khẩu cố định trong tài liệu.)*
+
+---
+
+## 4. Kịch bản trình diễn 5 bước trọng tâm (Bảo vệ đồ án)
+
+Đăng nhập bằng tài khoản **`MARKETING_ANALYST`** (hoặc **`SALES_MANAGER`**) tại `http://localhost:5173/internal/login`:
+
+1. **Bước 1 — Phân tích chiến dịch (`/internal/analytics`):**
+   - Trình bày 6 thẻ KPI toàn danh mục (`1.872` quan sát, `36` cấu hình × `52` tuần, ROAS gộp `2,42x`, `2.237` chuyển đổi, chi tiêu quan sát `$433.804,48`) và xu hướng theo `Creative`, `Retargeting`, `Funnel`.
+   - *(Mở rộng tùy chọn)* Chuyển sang tab **Đối chứng Facebook Ads (KAG)** để xem phễu có `Impressions`/`Clicks` và công cụ gợi ý 3 phân khúc thử nghiệm (nêu rõ `Spent` là chi tiêu thực tế sau chạy, tương quan `r = 0,993` với `Clicks`).
+2. **Bước 2 — Dự báo hiệu suất một cấu hình (`/internal/ml/predict`):**
+   - Chọn chế độ **Ước lượng cấu hình (`Config Estimation`)**, chọn cấu hình (ví dụ `MOFU / Dynamic / Custom / Creative High`, ngân sách `$300/tuần`) và bấm **Chạy dự báo**.
+   - Chỉ ra dự báo điểm `Conversions` và `ROAS` của **Ridge `v2.0.0`** và xác nhận khoảng dự đoán Split Conformal đang tắt chủ động ở runtime do hụt độ phủ nhóm `Dynamic`.
+3. **Bước 3 — Giải thích vì sao ra kết quả đó (`/internal/ml/predict` & `/internal/ml/explainability`):**
+   - Chỉ ra bảng **Quy gán hệ số tuyến tính** cục bộ cho từng biến của cấu hình vừa chạy và bảng **Permutation Importance** toàn cục (`Creative` dẫn dắt `Conversions`, `Retargeting` dẫn dắt `ROAS`, `Spend` có độ nhạy rất nhỏ).
+4. **Bước 4 — So sánh hai kịch bản (`/internal/decision-support/compare` & `/what-if`):**
+   - Chạy mô phỏng What-If (xem 3 lớp số liệu tách biệt và 2 phương án gợi ý thay thế) hoặc so sánh song song hai cấu hình (ví dụ `Standard × Low` so với `Dynamic × High`).
+   - Tại **Gợi ý & diễn giải (`/internal/decision-support/advisor`)**, nhập câu hỏi có biên lợi nhuận gộp (`"Với biên lợi nhuận gộp 45%, chiến dịch này có đạt ngưỡng ROAS hòa vốn không?"`) để xem hệ thống trích xuất tất định ngưỡng hòa vốn `2,22x`.
+5. **Bước 5 — Chỉ ra cảnh báo vượt phạm vi dữ liệu *(trọng tâm kiểm soát giới hạn)*:**
+   - Nhập mức ngân sách `$550/tuần` (vượt biên lịch sử `$81,64 – $446,18/tuần`) trong **Mô phỏng kịch bản What-If**.
+   - Trình bày cảnh báo **Ngoại suy ngân sách (`OUT_OF_HISTORICAL_RANGE`)** và giải thích rõ mô hình hồi quy Ridge ít nhạy với `Spend` nên What-If là mô phỏng có điều kiện, không phải công cụ tối ưu hóa ngân sách nhân quả.
+
+*(Tùy chọn mở rộng CRM)* Đăng nhập **`SALES_MANAGER`** mở `/internal/crm/leads` để trình diễn quy trình bán hàng 8 bước, nút Tạo/Sửa Lead, cột **Ưu tiên (0–100)** theo quy tắc nghiệp vụ và cảnh báo quá hạn **SLA**, sau đó đăng nhập **`SALES_STAFF`** kiểm chứng cơ chế che thông tin 2 tầng.
+
+---
+
+## 5. Cách chạy kiểm thử tự động & Bằng chứng kiểm thử
+
+### 5.1. Kiểm thử Frontend ngoại tuyến & Biên dịch (không cần CSDL)
 ```powershell
-$base = "http://127.0.0.1:8000"
-
-# 1. Login as bootstrapped ADMIN
-$adminLogin = Invoke-RestMethod -Method Post -Uri "$base/api/v1/auth/login" `
-    -ContentType "application/json" `
-    -Body (@{ email = "demo.admin@example.test"; password = "<YOUR_STRONG_DEMO_ADMIN_PASSWORD>" } | ConvertTo-Json)
-$adminHeaders = @{ Authorization = "Bearer $($adminLogin.access_token)" }
-
-# 2. Create a MARKETING_ANALYST user for the 4 core academic capabilities
-Invoke-RestMethod -Method Post -Uri "$base/api/v1/admin/users" `
-    -Headers $adminHeaders -ContentType "application/json" `
-    -Body (@{
-        email     = "demo.analyst@example.test"
-        full_name = "Demo Marketing Analyst"
-        password  = "<YOUR_STRONG_DEMO_ANALYST_PASSWORD>"
-        role_code = "MARKETING_ANALYST"
-    } | ConvertTo-Json)
-
-# 3. Login as MARKETING_ANALYST
-$analystLogin = Invoke-RestMethod -Method Post -Uri "$base/api/v1/auth/login" `
-    -ContentType "application/json" `
-    -Body (@{ email = "demo.analyst@example.test"; password = "<YOUR_STRONG_DEMO_ANALYST_PASSWORD>" } | ConvertTo-Json)
-$analystHeaders = @{ Authorization = "Bearer $($analystLogin.access_token)" }
+cd frontend
+node tests/ac02-u1-auth-offline.test.mjs      # 7/7 xác thực & phiên
+node tests/ac02-u4-contracts-offline.test.mjs # 6/6 hợp đồng dữ liệu API
+node tests/ac02-ml-offline.test.mjs           # 6/6 biến trễ ML (4/4) & khóa so sánh/chẩn đoán (2/2)
+node tests/verify_phase3g3d.mjs               # 35/35 mô phỏng quản trị RBAC
+npm run build                                 # Kiểm tra tsc & Vite production build
 ```
 
-**RBAC Isolation Demo (expected `403 Forbidden`):**
-Calling `GET $base/api/v1/crm/leads` or `GET $base/api/v1/admin/users` with `$analystHeaders` is strictly blocked with HTTP `403` (zero CRM PII access for `MARKETING_ANALYST`).
-
----
-
-### Step 5.1 — Core Capability 1: Purchase Behavior Analysis (EDA)
-
-Demonstrates descriptive KPI summaries, multi-dimensional breakdowns, weekly timeline, statistical EDA, and data-quality diagnostics over the canonical `36` campaigns × `52` weeks (`1,872` rows) dataset:
-
+### 5.2. Kiểm thử Backend ngoại tuyến (không cần PostgreSQL)
 ```powershell
-# Portfolio KPI summary
-Invoke-RestMethod -Uri "$base/api/v1/analytics/summary" -Headers $analystHeaders
+# Bộ kiểm thử bảo mật tiền kết nối & lớp phòng thủ (yêu cầu cài gói psycopg, không cần máy chủ PostgreSQL)
+.\.venv\Scripts\python.exe tests/run_b3a_offline.py
+.\.venv\Scripts\python.exe tests/run_b3a3_offline.py
 
-# Comprehensive EDA (distributions, correlations, factorial analysis, variance decomposition, observed lifts)
-Invoke-RestMethod -Uri "$base/api/v1/analytics/eda" -Headers $analystHeaders
+# Bộ kiểm thử xác minh tổng hợp (KAG, Lead Scoring/SLA, What-If, Advisor, SHA-256 CSV + 6 kiểm tra FE)
+.\.venv\Scripts\python.exe tests/verification/test_blite_offline.py
+node tests/verification/verify_crm_crud_offline.mjs
 
-# Breakdowns & weekly trend
-Invoke-RestMethod -Uri "$base/api/v1/analytics/funnel" -Headers $analystHeaders
-Invoke-RestMethod -Uri "$base/api/v1/analytics/audience" -Headers $analystHeaders
-Invoke-RestMethod -Uri "$base/api/v1/analytics/timeline" -Headers $analystHeaders
-Invoke-RestMethod -Uri "$base/api/v1/analytics/data-quality" -Headers $analystHeaders
+# Kiểm tra tĩnh cấu hình Docker Compose & tài liệu container hóa
+.\.venv\Scripts\python.exe -m pytest --noconftest -q tests/test_m6_3e_3c_compose_readiness.py
 ```
 
-Expected highlights:
-- `summary`: `total_campaigns: 36`, `total_records: 1872`, `total_spend: 433804.48`, `total_conversions: 2237`, `average_ctr: 1.19`.
-- `funnel`: `3` groups (`TOFU`, `MOFU`, `BOFU`).
-- `timeline`: `52` weekly observation points (`2024-08-04` to `2025-07-27`).
+### 5.3. Phân loại bộ `pytest` đầy đủ (`tests/test_*.py`)
+Toàn bộ thư mục `tests/` gồm cả kiểm thử đơn vị ngoại tuyến lẫn kiểm thử tích hợp sâu trên **PostgreSQL 16** (yêu cầu cài `psycopg[binary]` và cấu hình biến môi trường `MIP_TEST_PG_URL` trỏ tới cụm PostgreSQL sandbox cô lập). Nếu chạy `pytest` không có PostgreSQL hoặc không có tệp `backend/platform.db`, các nhóm kiểm thử phụ thuộc PostgreSQL/DB cục bộ sẽ báo lỗi thiết lập môi trường (`ERROR`/`FAIL`) theo cơ chế chặn an toàn (`fail-closed`).
 
----
-
-### Step 5.2 — Core Capability 2: Behavioral Segmentation (Campaign Configuration Clustering)
-
-Demonstrates standardized K-Means clustering across the `36` campaign configurations with Silhouette and Davies-Bouldin cluster selection diagnostics (explicitly noting campaign-configuration granularity rather than individual user clickstream logs):
-
-```powershell
-Invoke-RestMethod -Uri "$base/api/v1/analytics/segmentation" -Headers $analystHeaders
-```
-
-Expected highlights:
-- `selected_k: 2`, `clusters` (`2` cluster profiles), `silhouette_score: 0.3413`, `davies_bouldin_index`, `candidate_k_scores`, `features_used`, `scaling_method`, and `dataset_lineage`.
-
----
-
-### Step 5.3 — Core Capability 3: Machine Learning Prediction & Explainability (`v2.0.0`)
-
-Demonstrates active ML `v2.0.0` metadata, dual prediction modes (`configuration_estimate` and `next_week_forecast`), additive local explanations, global feature/permutation importance, Split Conformal reliability intervals, and temporal benchmarks.
-
-Valid categorical values in the canonical domain:
-- `funnel`: `BOFU` | `MOFU` | `TOFU`
-- `retargeting`: `Dynamic` | `Standard`
-- `audience`: `Custom` | `Lookalike_1%` | `Lookalike_5%`
-- `creative`: `High` | `Low`
-
-```powershell
-# 1. Inspect active production model metadata (v2.0.0)
-Invoke-RestMethod -Uri "$base/api/v1/ml/models" -Headers $analystHeaders
-
-# 2. Predict Conversions & ROAS — Configuration Estimate mode
-$pred = Invoke-RestMethod -Method Post -Uri "$base/api/v1/ml/predict" `
-    -Headers $analystHeaders -ContentType "application/json" `
-    -Body (@{
-        funnel          = "BOFU"
-        retargeting     = "Dynamic"
-        audience        = "Custom"
-        creative        = "High"
-        audience_size   = 1200
-        spend           = 250.0
-        prediction_mode = "configuration_estimate"
-    } | ConvertTo-Json)
-$pred | ConvertTo-Json -Depth 6
-
-# 3. Predict Conversions & ROAS — Next-Week Forecast mode (with lag features)
-Invoke-RestMethod -Method Post -Uri "$base/api/v1/ml/predict" `
-    -Headers $analystHeaders -ContentType "application/json" `
-    -Body (@{
-        funnel          = "BOFU"
-        retargeting     = "Dynamic"
-        audience        = "Custom"
-        creative        = "High"
-        audience_size   = 1200
-        spend           = 250.0
-        prediction_mode = "next_week_forecast"
-        lag_inputs      = @{
-            conversions_lag1       = 2.0
-            roas_lag1              = 3.0
-            ctr_lag1               = 2.1
-            spend_lag1             = 240.0
-            conversions_roll4_mean = 2.25
-            roas_roll4_mean        = 2.9
-        }
-    } | ConvertTo-Json -Depth 4)
-
-# 4. Global Explainability, Split Conformal Assessment & Benchmarks
-Invoke-RestMethod -Uri "$base/api/v1/ml/explainability" -Headers $analystHeaders
-Invoke-RestMethod -Uri "$base/api/v1/ml/benchmarks" -Headers $analystHeaders
-```
-
-> **Side-effect note:** Calling `GET /api/v1/ml/benchmarks` re-runs the `M5.3` benchmark suite and regenerates the non-production experiment cache files `backend/artifacts/ml/experiments/m5_3_candidate_benchmark_bundle.joblib` and `m5_3_experiment_metadata.json` (active production `v2.0.0` is never modified). Skip that optional endpoint if you want zero working-tree diffs during a live presentation.
-
-Expected highlights (`configuration_estimate` sample):
-- `status: "READY"`, `predicted_conversions: 1.73`, `predicted_roas: 2.96`, `derived_revenue: 740.0`, `derived_cpa: 144.51`, non-empty `local_explanation` and `reliability_diagnostics`.
-- `next_week_forecast` sample: `predicted_conversions: 1.79`, `predicted_roas: 3.02`, `derived_revenue: 755.0`.
-
----
-
-### Step 5.4 — Core Capability 4: Marketing Recommendations, What-If Explorer & Decision Engine
-
-Demonstrates analytical/ML-derived recommendations, three-layer What-If simulation (observed baseline vs. reference math vs. ML prediction), break-even ROAS margin guardrails, and safe structured advisor explanations:
-
-```powershell
-# 1. Portfolio marketing recommendations (11-field traceability)
-Invoke-RestMethod -Uri "$base/api/v1/recommendations" -Headers $analystHeaders
-
-# 2. Three-layer What-If Scenario Explorer
-$scenario = @{
-    funnel           = "BOFU"
-    retargeting      = "Dynamic"
-    audience         = "Custom"
-    creative         = "High"
-    audience_size    = 1200
-    spend            = 250.0
-    gross_margin_pct = 45.0
-    scenario_name    = "Demo BOFU Dynamic High"
-}
-Invoke-RestMethod -Method Post -Uri "$base/api/v1/what-if/scenarios" `
-    -Headers $analystHeaders -ContentType "application/json" `
-    -Body ($scenario | ConvertTo-Json)
-
-# 3. Standalone Decision Engine evaluation (using predicted_roas & predicted_conversions from Step 5.3)
-Invoke-RestMethod -Method Post -Uri "$base/api/v1/decisions/evaluate" `
-    -Headers $analystHeaders -ContentType "application/json" `
-    -Body (@{
-        funnel                = "BOFU"
-        retargeting           = "Dynamic"
-        audience              = "Custom"
-        creative              = "High"
-        spend                 = 250.0
-        predicted_roas        = $pred.predictions.predicted_roas
-        predicted_conversions = $pred.predictions.predicted_conversions
-        gross_margin_pct      = 45.0
-    } | ConvertTo-Json)
-
-# 4. Structured Decision Advisor (uses deterministic fallback if GEMINI_API_KEY is unset)
-Invoke-RestMethod -Method Post -Uri "$base/api/v1/decision-explanations" `
-    -Headers $analystHeaders -ContentType "application/json" `
-    -Body (@{
-        scenario_request = $scenario
-        user_question    = "Should we scale weekly spend?"
-    } | ConvertTo-Json -Depth 4)
-```
-
-Expected highlights:
-- `GET /api/v1/recommendations`: returns `4` structured, traceable recommendations.
-- `POST /api/v1/what-if/scenarios`: returns `historical_observed_baseline`, `simulated_reference_math`, `ml_prediction`, `decision_engine`, `local_explanation`, and `reliability_diagnostics`.
-- `POST /api/v1/decisions/evaluate`: returns `break_even_analysis`, `matched_rules`, `recommended_actions`, `decision_reliability`, and `thresholds_are_provisional`.
-- `POST /api/v1/decision-explanations`: returns `authoritative_decision_status`, `explanation`, `gemini_status`, and `validated_scenario_result`.
-
----
-
-### Step 5.5 — Supporting Demo: Public Consultation Intake, CRM & Security/Observability
-
-```powershell
-# 1. Public service catalog (no auth required)
-Invoke-RestMethod -Uri "$base/api/v1/public/services"
-
-# 2. Submit a synthetic consultation inquiry (unauthenticated public intake)
-Invoke-RestMethod -Method Post -Uri "$base/api/v1/public/consultation-requests" `
-    -ContentType "application/json" `
-    -Body (@{
-        full_name                = "Synthetic Demo Prospect"
-        email                    = "demo.prospect@example.test"
-        phone                    = "+84901234567"
-        company_name             = "Synthetic Coffee Co"
-        account_type             = "BUSINESS"
-        service_codes            = @("PAID_ADS")
-        message                  = "Synthetic academic demo consultation request."
-        privacy_consent_accepted = $true
-        idempotency_key          = "demo-idem-key-001"
-    } | ConvertTo-Json)
-
-# 3. Verify lead persisted in CRM (as ADMIN)
-Invoke-RestMethod -Uri "$base/api/v1/crm/leads" -Headers $adminHeaders
-
-# 4. Verify HTTP security headers & protected Prometheus /metrics
-$resp = Invoke-WebRequest -Uri "$base/health/live"
-$resp.Headers["X-Content-Type-Options"]  # nosniff
-$resp.Headers["X-Frame-Options"]         # DENY
-$resp.Headers["Referrer-Policy"]         # no-referrer
-$resp.Headers["X-Request-ID"]            # UUID4 correlation ID
-
-# Protected /metrics (returns 401 without Bearer token, 200 with MIP_METRICS_TOKEN)
-(Invoke-WebRequest -Uri "$base/metrics" `
-    -Headers @{ Authorization = "Bearer <YOUR_EPHEMERAL_METRICS_TOKEN>" }).Content
-```
-
----
-
-## 6. Safe Teardown & Verification
-
-After completing the demonstration:
-
-1. Stop Uvicorn with `Ctrl+C` in the server terminal (triggers graceful `engine.dispose()` shutdown log).
-2. Remove the temporary SQLite file outside the repository:
-   ```powershell
-   $demoDb = Join-Path $env:TEMP "mip_demo.db"
-   Remove-Item -Force -ErrorAction SilentlyContinue $demoDb, "$demoDb-wal", "$demoDb-shm"
-   Test-Path $demoDb   # Expected: False
-   ```
-3. Confirm the repository working tree was not modified by the demo:
-   ```powershell
-   git status --short
-   ```
-   No protected tracked files (`backend/platform.db`, `backend/demo_platform.db`, `data/raw/*`, `backend/artifacts/ml/campaign_ml_bundle_v*.joblib`, `backend/artifacts/ml/model_metadata_v*.json`, `backend/alembic/versions/*`) should appear as modified. *(If you called `GET /api/v1/ml/benchmarks`, only the non-production experiment cache files under `backend/artifacts/ml/experiments/m5_3_*` will show a timestamp/hash update.)*
+### 5.4. Kho kịch bản & Nhật ký kiểm thử lưu kèm
+Các kịch bản kiểm thử toàn trình (PostgreSQL 16.16 `61/61` kịch bản API, Chromium E2E 4 vai trò) và tệp nhật ký chạy thực tế được lưu tại [`tests/verification/`](../tests/verification/).

@@ -26,5 +26,6 @@ Thư mục này chứa bộ tài liệu kỹ thuật cốt lõi của dự án, 
 
 ## 4. Vận hành, Cài đặt & Kiểm thử (`docs/operations/`)
 - [installation_guide.md](operations/installation_guide.md) — Hướng dẫn cài đặt môi trường và chạy dịch vụ
+- [containerization_guide.md](operations/containerization_guide.md) — Hướng dẫn đóng gói và triển khai Docker PostgreSQL 16
 - [user_guide.md](operations/user_guide.md) — Hướng dẫn sử dụng theo từng vai trò
 - [testing_strategy.md](operations/testing_strategy.md) — Chiến lược kiểm thử tự động và kiểm thử toàn trình

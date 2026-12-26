@@ -1,4 +1,4 @@
-"""CRM Lead priority scoring and SLA overdue checks grounded in UCI Bank Marketing signals."""
+"""CRM Lead priority scoring (0-100) and SLA overdue alerts using deterministic domain heuristic rules."""
 
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def compute_lead_intelligence(lead: Any, *, now_utc: datetime | None = None) -> 
             "overdue_followup_count": 0,
             "days_since_update": days_since_update,
             "sla_alert_message": None,
-            "scoring_basis": "NTX CRM Hybrid + UCI Bank Marketing (N=41,188, duration excluded)",
+            "scoring_basis": "NTX CRM Rule-Based Heuristic (stage, value, channel, engagement, SLA)",
         }
 
     score = STAGE_BASE_SCORE.get(stage, 35)
@@ -115,7 +115,7 @@ def compute_lead_intelligence(lead: Any, *, now_utc: datetime | None = None) -> 
     elif getattr(lead, "budget_range_hint", None):
         score += 4
 
-    # 2. Inbound / direct channel responsiveness (UCI cellular vs telephone transfer)
+    # 2. Inbound / direct channel responsiveness heuristic
     creation_mode = str(getattr(lead, "creation_mode", "") or "").upper()
     if creation_mode == "PUBLIC_FORM" or source_code in HIGH_INTENT_SOURCES:
         score += 9
@@ -123,7 +123,7 @@ def compute_lead_intelligence(lead: Any, *, now_utc: datetime | None = None) -> 
     elif source_code in DIRECT_RESPONSIVE_SOURCES:
         score += 5
 
-    # 3. Profile completeness & active engagement cadence (UCI 1-3 touches optimal vs >=7 fatigue)
+    # 3. Profile completeness & active engagement cadence heuristic
     if customer_need is not None and (
         getattr(customer_need, "primary_objective", None) or getattr(customer_need, "pain_points", None)
     ):
@@ -184,5 +184,5 @@ def compute_lead_intelligence(lead: Any, *, now_utc: datetime | None = None) -> 
         "overdue_followup_count": overdue_followups,
         "days_since_update": days_since_update,
         "sla_alert_message": sla_message,
-        "scoring_basis": "NTX CRM Hybrid + UCI Bank Marketing (N=41,188, duration excluded)",
+        "scoring_basis": "NTX CRM Rule-Based Heuristic (stage, value, channel, engagement, SLA)",
     }
