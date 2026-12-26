@@ -1,0 +1,224 @@
+{
+  "model_version": "1.0.0",
+  "trained_at": "2026-11-17T02:44:08.043542+00:00",
+  "status": "VERIFIED_BASELINE_READY",
+  "training_data_source": "data\\raw\\Coffeeshop_Personalization_Campaign_Data.csv",
+  "training_data_sha256": "9b0bc4b5f074255c51fb71943662c0eca9d42580d3b42c66faaa9effd3b0031f",
+  "dataset_summary": {
+    "total_rows": 1872,
+    "campaign_configurations": 36,
+    "weeks_per_configuration": 52,
+    "global_spend_min": 81.64,
+    "global_spend_max": 446.18,
+    "global_spend_mean": 231.73,
+    "global_audience_size_min": 800,
+    "global_audience_size_max": 1499,
+    "global_audience_size_mean": 1159
+  },
+  "validation_protocol": {
+    "primary_split": "Temporal Split (Chronological: first 40 weeks train, final 12 weeks test)",
+    "train_period": "2024-08-04 to 2025-05-04",
+    "test_period": "2025-05-11 to 2025-07-27",
+    "train_rows": 1440,
+    "test_rows": 432,
+    "secondary_split": "4-Fold GroupKFold (Leave-Campaigns-Out by Campaign_ID)",
+    "leakage_controls": [
+      "No random row split across repeated weekly observations.",
+      "Same-week CTR, Derived_Revenue, and CPA are strictly excluded from predictors.",
+      "Lag and rolling features for t+1 mode use shift(1) within each Campaign_ID."
+    ]
+  },
+  "selected_models": {
+    "configuration_estimate_conversions": {
+      "algorithm": "ridge",
+      "holdout_metrics": {
+        "mae": 0.7635,
+        "rmse": 0.9645,
+        "r2": 0.1685,
+        "wape_pct": 65.19
+      },
+      "beats_global_baseline_rmse": true
+    },
+    "configuration_estimate_roas": {
+      "algorithm": "ridge",
+      "holdout_metrics": {
+        "mae": 0.8437,
+        "rmse": 0.9996,
+        "r2": 0.1968,
+        "wape_pct": 34.76
+      },
+      "beats_global_baseline_rmse": true
+    },
+    "next_week_forecast_conversions": {
+      "algorithm": "ridge_with_lags",
+      "holdout_metrics": {
+        "mae": 0.7632,
+        "rmse": 0.9696,
+        "r2": 0.1598,
+        "wape_pct": 65.16
+      },
+      "beats_naive_persistence_rmse": true
+    },
+    "next_week_forecast_roas": {
+      "algorithm": "ridge_with_lags",
+      "holdout_metrics": {
+        "mae": 0.8455,
+        "rmse": 1.001,
+        "r2": 0.1946,
+        "wape_pct": 34.84
+      },
+      "beats_naive_persistence_rmse": true
+    }
+  },
+  "evaluation_benchmarks": {
+    "configuration_estimate_conversions": {
+      "baseline_global_mean": {
+        "mae": 0.8294,
+        "rmse": 1.0582,
+        "r2": -0.0008,
+        "wape_pct": 70.81
+      },
+      "baseline_config_group_mean": {
+        "mae": 0.8021,
+        "rmse": 1.0028,
+        "r2": 0.1011,
+        "wape_pct": 68.48
+      },
+      "ridge": {
+        "mae": 0.7635,
+        "rmse": 0.9645,
+        "r2": 0.1685,
+        "wape_pct": 65.19
+      },
+      "poisson": {
+        "mae": 0.7781,
+        "rmse": 0.9974,
+        "r2": 0.1109,
+        "wape_pct": 66.43
+      },
+      "random_forest": {
+        "mae": 0.7733,
+        "rmse": 0.9761,
+        "r2": 0.1484,
+        "wape_pct": 66.02
+      },
+      "gradient_boosting": {
+        "mae": 0.7736,
+        "rmse": 0.9687,
+        "r2": 0.1613,
+        "wape_pct": 66.04
+      }
+    },
+    "configuration_estimate_roas": {
+      "baseline_global_mean": {
+        "mae": 0.9113,
+        "rmse": 1.1154,
+        "r2": -0.0,
+        "wape_pct": 37.55
+      },
+      "baseline_config_group_mean": {
+        "mae": 0.8403,
+        "rmse": 0.9983,
+        "r2": 0.1989,
+        "wape_pct": 34.62
+      },
+      "ridge": {
+        "mae": 0.8437,
+        "rmse": 0.9996,
+        "r2": 0.1968,
+        "wape_pct": 34.76
+      },
+      "random_forest": {
+        "mae": 0.8509,
+        "rmse": 1.0063,
+        "r2": 0.186,
+        "wape_pct": 35.06
+      },
+      "gradient_boosting": {
+        "mae": 0.8531,
+        "rmse": 1.0096,
+        "r2": 0.1808,
+        "wape_pct": 35.15
+      }
+    },
+    "leave_campaigns_out_4fold_cv": {
+      "conversions_mean_r2": 0.0581,
+      "conversions_mean_mae": 0.8072,
+      "roas_mean_r2": 0.2217,
+      "roas_mean_mae": 0.7989
+    },
+    "next_week_forecast": {
+      "conversions": {
+        "baseline_naive_last_week": {
+          "mae": 1.0347,
+          "rmse": 1.4052,
+          "r2": -0.7649,
+          "wape_pct": 88.34
+        },
+        "ridge_with_lags": {
+          "mae": 0.7632,
+          "rmse": 0.9696,
+          "r2": 0.1598,
+          "wape_pct": 65.16
+        }
+      },
+      "roas": {
+        "baseline_naive_last_week": {
+          "mae": 1.0605,
+          "rmse": 1.3941,
+          "r2": -0.5622,
+          "wape_pct": 43.7
+        },
+        "ridge_with_lags": {
+          "mae": 0.8455,
+          "rmse": 1.001,
+          "r2": 0.1946,
+          "wape_pct": 34.84
+        }
+      }
+    }
+  },
+  "feature_schema": {
+    "categorical_features": {
+      "Funnel": [
+        "TOFU",
+        "MOFU",
+        "BOFU"
+      ],
+      "Retargeting": [
+        "Standard",
+        "Dynamic"
+      ],
+      "Audience": [
+        "Custom",
+        "Lookalike_1%",
+        "Lookalike_5%"
+      ],
+      "Creative": [
+        "Low",
+        "High"
+      ]
+    },
+    "numeric_features_configuration_mode": [
+      "Spend",
+      "Audience_Size"
+    ],
+    "numeric_features_forecast_mode": [
+      "Spend",
+      "Audience_Size",
+      "Conversions_Lag1",
+      "ROAS_Lag1",
+      "CTR_Lag1",
+      "Spend_Lag1",
+      "Conversions_Roll4_Mean",
+      "ROAS_Roll4_Mean"
+    ]
+  },
+  "limitations": [
+    "Models explain ~17%-21% of weekly variance (R² ~ 0.17-0.20) because weekly campaign outcomes have substantial stochastic week-to-week variation.",
+    "Within-configuration Pearson correlation between Spend and ROAS is near zero (~ -0.003); predictions do not imply causal lift from increasing Spend.",
+    "Historical observed weekly Spend ranges from $81.64 to $446.18. Predictions outside this range are unvalidated extrapolations.",
+    "Dataset covers Paid Ads campaign-week observations only; it does not predict individual CRM customer conversion or purchase intent."
+  ],
+  "artifact_sha256": "411cbca51d24d61d91de37a4077f3a71c29b0c22cf175a783492203a79a20f7b"
+}

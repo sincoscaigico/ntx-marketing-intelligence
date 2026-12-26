@@ -1,0 +1,188 @@
+# =============================================================================
+# Marketing Intelligence Platform (MIP) — Docker Compose Manifest (M6.3E-3C/3D)
+#
+# Safety & Operational Contract:
+# - Always invoke with an explicit environment file and isolated project name:
+#     docker compose -p mip_sandbox_<id> --env-file .env.docker up -d
+# - Default `up -d` starts ONLY `postgres` (PostgreSQL 16.16 on `mip_internal`).
+#   `mip-migrate` is gated behind the opt-in `migrate` profile (one-shot runner).
+#   `mip-backend` is gated behind the opt-in `application` profile and NEVER
+#   depends on or triggers automatic migrations.
+# - NO init SQL and NO seed scripts run automatically; DBA role and database
+#   provisioning must occur via an independently approved procedure beforehand.
+# - NEVER bind-mount host PostgreSQL data directories or publish port 5433.
+# - Docker is NOT installed on the current workstation; live validation is
+#   pending a separately authorized Docker validation stage.
+# =============================================================================
+
+services:
+  postgres:
+    image: postgres:16.16
+    restart: unless-stopped
+    environment:
+      # Official PostgreSQL bootstrap superuser only; distinct from
+      # `mip_migration_owner` and `mip_app_user` (which must be provisioned
+      # separately via authorized runbook procedures — never auto-created here).
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_bootstrap_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+      TZ: UTC
+    secrets:
+      - postgres_bootstrap_password
+    volumes:
+      - mip_pgdata:/var/lib/postgresql/data
+    networks:
+      - mip_internal
+    healthcheck:
+      # Verifies PostgreSQL server availability only (NOT application roles/schema).
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  mip-migrate:
+    # Opt-in one-shot migration runner (M6.3E-3D): NEVER starts during default
+    # `docker compose up` or `--profile application`. Invoke explicitly ONLY
+    # after DBA role (`mip_migration_owner`, `mip_app_user`) and `mip_platform`
+    # database provisioning have been completed via an approved procedure:
+    #   docker compose -p mip_sandbox_<id> --env-file .env.docker --profile migrate run --rm mip-migrate
+    profiles:
+      - migrate
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: "no"
+    user: "10001:10001"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    networks:
+      - mip_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MIP_APP_ENV: production
+      MIP_REQUIRE_POSTGRESQL: "1"
+      MIP_ENABLE_DESTRUCTIVE_PG_TESTS: "0"
+      MIP_DB_SSLMODE: ${MIP_DB_SSLMODE:-prefer}
+      MIP_DB_REQUIRE_TLS: ${MIP_DB_REQUIRE_TLS:-false}
+      # Dedicated migration-owner secret file (fails closed if missing/invalid).
+      MIP_MIGRATION_DATABASE_URL_FILE: /run/secrets/mip_migration_database_url
+    secrets:
+      - mip_migration_database_url
+    healthcheck:
+      # Disable inherited HTTP /health/live probe on this one-shot CLI container.
+      disable: true
+    command: ["alembic", "upgrade", "head"]
+
+  mip-backend:
+    # Opt-in profile: enable `--profile application` ONLY after authorized
+    # database role provisioning and Alembic head migration (M6.3E-3D+).
+    profiles:
+      - application
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /app/backend/artifacts/ml/experiments:rw,noexec,nosuid,uid=10001,gid=10001,mode=0750,size=32m
+    ports:
+      # Loopback-only API publication; PostgreSQL is never published.
+      - "127.0.0.1:8000:8000"
+    networks:
+      - mip_edge
+      - mip_internal
+    depends_on:
+      postgres:
+        # Guarantees PostgreSQL accepts connections; does NOT guarantee
+        # application roles or Alembic schema readiness (/health/ready checks that).
+        condition: service_healthy
+    environment:
+      MIP_APP_ENV: ${MIP_APP_ENV:-production}
+      MIP_REQUIRE_POSTGRESQL: ${MIP_REQUIRE_POSTGRESQL:-1}
+      MIP_ENABLE_API_DOCS: ${MIP_ENABLE_API_DOCS:-false}
+      MIP_ENABLE_DESTRUCTIVE_PG_TESTS: ${MIP_ENABLE_DESTRUCTIVE_PG_TESTS:-0}
+      MIP_TRUST_TESTCLIENT_FORWARDED_HEADERS: ${MIP_TRUST_TESTCLIENT_FORWARDED_HEADERS:-false}
+      MIP_TRUSTED_PROXIES: ${MIP_TRUSTED_PROXIES:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://app.example.com}
+      MIP_DATA_DIR: ${MIP_DATA_DIR:-/app/data}
+      MIP_ML_ARTIFACT_DIR: ${MIP_ML_ARTIFACT_DIR:-/app/backend/artifacts/ml}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
+      MIP_LOG_LEVEL: ${MIP_LOG_LEVEL:-INFO}
+      MIP_LOG_FORMAT: ${MIP_LOG_FORMAT:-json}
+      MIP_METRICS_ENABLED: ${MIP_METRICS_ENABLED:-false}
+      MIP_DB_SLOW_QUERY_MS: ${MIP_DB_SLOW_QUERY_MS:-500}
+      MIP_DB_POOL_SIZE: ${MIP_DB_POOL_SIZE:-10}
+      MIP_DB_MAX_OVERFLOW: ${MIP_DB_MAX_OVERFLOW:-10}
+      MIP_DB_POOL_TIMEOUT: ${MIP_DB_POOL_TIMEOUT:-30}
+      MIP_DB_POOL_RECYCLE: ${MIP_DB_POOL_RECYCLE:-1800}
+      MIP_DB_CONNECT_TIMEOUT: ${MIP_DB_CONNECT_TIMEOUT:-10}
+      # Local-only isolated bridge defaults; production TLS requires verified
+      # certs + MIP_DB_SSLMODE=verify-full + MIP_DB_REQUIRE_TLS=true.
+      MIP_DB_SSLMODE: ${MIP_DB_SSLMODE:-prefer}
+      MIP_DB_REQUIRE_TLS: ${MIP_DB_REQUIRE_TLS:-false}
+      # M6.3E-2 file-backed secret paths (never mount .env into the container).
+      DATABASE_URL_FILE: /run/secrets/mip_database_url
+      MIP_JWT_SECRET_KEY_FILE: /run/secrets/mip_jwt_secret_key
+      MIP_INTAKE_HMAC_SECRET_FILE: /run/secrets/mip_intake_hmac_secret
+      # Optional: uncomment ONLY when MIP_METRICS_ENABLED=true and secret file exists:
+      # MIP_METRICS_TOKEN_FILE: /run/secrets/mip_metrics_token
+    secrets:
+      - mip_database_url
+      - mip_jwt_secret_key
+      - mip_intake_hmac_secret
+      # Optional metrics secret (attach ONLY when MIP_METRICS_ENABLED=true):
+      # - mip_metrics_token
+    # Optional read-only canonical raw-dataset directory mount (required ONLY for
+    # /ml/explainability, /ml/diagnostics, and /ml/benchmarks; core /ml/predict and
+    # /ml/models do NOT require this mount). Host prerequisite: ./data/raw must
+    # exist and contain Coffeeshop_Personalization_Campaign_Data.csv.
+    # /app/data/raw is pre-created read-only in Dockerfile for read_only: true compatibility.
+    # Never mount all of ./data read-write:
+    # volumes:
+    #   - type: bind
+    #     source: ./data/raw
+    #     target: /app/data/raw
+    #     read_only: true
+
+networks:
+  mip_edge:
+    driver: bridge
+  mip_internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  # Compose-managed, project-scoped persistent PostgreSQL volume.
+  # Never declare an existing host/incident volume as external.
+  mip_pgdata:
+
+secrets:
+  postgres_bootstrap_password:
+    file: ./secrets/postgres_bootstrap_password.txt
+  mip_migration_database_url:
+    file: ./secrets/mip_migration_database_url.txt
+  mip_database_url:
+    file: ./secrets/mip_database_url.txt
+  mip_jwt_secret_key:
+    file: ./secrets/mip_jwt_secret_key.txt
+  mip_intake_hmac_secret:
+    file: ./secrets/mip_intake_hmac_secret.txt
+  # Optional metrics token secret (uncomment ONLY when MIP_METRICS_ENABLED=true):
+  # mip_metrics_token:
+  #   file: ./secrets/mip_metrics_token.txt

@@ -1,0 +1,160 @@
+# =============================================================================
+# Marketing Intelligence Platform (MIP) — Conservative Root .dockerignore
+# M6.3E-3A: Protects Docker build context from secrets, databases, datasets,
+# virtual environments, experiment caches, tests, docs, and legacy frontend.
+# Future Dockerfile must use selective COPY of verified backend runtime files
+# (including production ML v2.0.0 artifacts under backend/artifacts/ml/).
+# =============================================================================
+
+# Version Control
+.git
+.git/
+.gitignore
+.gitattributes
+
+# Python Virtual Environments (root and nested)
+.venv
+.venv/
+.venv-*
+.venv-*/
+venv
+venv/
+venv-*
+venv-*/
+ENV/
+env/
+**/.venv/
+**/.venv-*/
+**/venv/
+
+# Environment Files (root and nested — never copy into image layers)
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Secrets, Credentials, Private Keys & Unapproved Certificates
+secrets
+secrets/
+**/secrets/
+credentials
+credentials/
+**/credentials/
+*.pem
+**/*.pem
+*.key
+**/*.key
+*.crt
+**/*.crt
+*.cer
+**/*.cer
+*.p12
+**/*.p12
+*.pfx
+**/*.pfx
+*.jks
+**/*.jks
+*.pgpass
+**/*.pgpass
+pgpass.conf
+**/pgpass.conf
+
+# SQLite & Local Database Files
+*.db
+**/*.db
+*.db-*
+**/*.db-*
+*.sqlite
+**/*.sqlite
+*.sqlite3
+**/*.sqlite3
+
+# Database Backups & Dumps
+*.bak
+**/*.bak
+*.backup
+**/*.backup
+*.dump
+**/*.dump
+*.sql
+**/*.sql
+backups
+backups/
+**/backups/
+
+# Datasets (mounted read-only at runtime via MIP_DATA_DIR when required; never baked into image)
+data
+data/
+
+# Non-Backend Repository Trees
+frontend
+frontend/
+docs
+docs/
+tests
+tests/
+
+# ML Experiment Cache (keep production backend/artifacts/ml/campaign_ml_bundle_v*.joblib & model_metadata_v*.json available for selective COPY)
+backend/artifacts/ml/experiments
+backend/artifacts/ml/experiments/
+
+# Logs & Temporary Files
+logs
+logs/
+**/logs/
+*.log
+**/*.log
+tmp
+tmp/
+temp
+temp/
+*.tmp
+**/*.tmp
+*.swp
+*.swo
+
+# Python Caches & Build Artifacts
+__pycache__
+__pycache__/
+**/__pycache__/
+*.py[cod]
+**/*.py[cod]
+*$py.class
+**/*$py.class
+.Python
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+**/*.egg-info/
+.installed.cfg
+*.egg
+
+# Test, Lint, Type-Check & Tool Caches
+.pytest_cache
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache
+.mypy_cache/
+**/.mypy_cache/
+.ruff_cache
+.ruff_cache/
+**/.ruff_cache/
+.coverage
+htmlcov/
+.cache/
+graphify-out/
+
+# IDE & OS Metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

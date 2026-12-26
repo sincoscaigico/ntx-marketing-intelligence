@@ -1,0 +1,26 @@
+# =============================================================================
+# Marketing Intelligence Platform (MIP) — Verified Runtime Compatibility Constraints
+# M6.3E-3A / M6.3E-3A.1:
+#   1. ML & auth compatibility pins matching .venv-codex311 (Python 3.11.9) and
+#      active production ML bundles (v1.0.0 & v2.0.0, _sklearn_version == 1.9.1).
+#   2. Direct runtime web/ORM/validation pins aligned to the exact versions
+#      exercised by the 313/313 verified safe regression suite (preventing
+#      untested upstream drift during Linux lockfile compilation).
+# =============================================================================
+
+# ML & Auth Compatibility Pins (M6.3E-3A)
+scikit-learn==1.9.1
+numpy==2.4.6
+scipy==1.17.1
+joblib==1.6.0
+pandas==3.1.1
+bcrypt==4.0.1
+
+# Verified Direct Runtime Compatibility Pins (M6.3E-3A.1)
+fastapi==0.162.5
+uvicorn==0.54.0
+pydantic==2.14.3
+pydantic-settings==2.16.2
+sqlalchemy==2.1.8
+passlib==1.7.4
+python-multipart==0.0.33

@@ -1,0 +1,157 @@
+{
+  "benchmark_id": "uci_bank_marketing_lead_scoring_v1",
+  "dataset_name": "UCI Bank Marketing (bank-additional-full, Moro et al. 2014)",
+  "source_file": "data/raw/external/bank_additional_full.csv",
+  "source_sha256": "74ADFC578BF77A7FF4BB1BA4A9F8709D9E3C6907342959C2C8416847E0AFB4D8",
+  "generated_at_utc": "2026-12-24T09:16:58.841311+00:00",
+  "row_count": 41188,
+  "positive_count": 4640,
+  "positive_rate_pct": 11.27,
+  "dropped_leakage_columns": [
+    "duration"
+  ],
+  "features_used_count": 19,
+  "stratified_80_20_evaluation": {
+    "logistic_regression_balanced": {
+      "roc_auc": 0.8009,
+      "pr_auc": 0.46,
+      "brier_score": 0.1616,
+      "base_positive_rate_pct": 11.26,
+      "top_10pct_conversion_rate_pct": 51.03,
+      "lift_at_10pct": 4.53,
+      "top_20pct_lead_capture_pct": 64.87
+    },
+    "random_forest_balanced": {
+      "roc_auc": 0.8102,
+      "pr_auc": 0.4815,
+      "brier_score": 0.1587,
+      "base_positive_rate_pct": 11.26,
+      "top_10pct_conversion_rate_pct": 52.13,
+      "lift_at_10pct": 4.63,
+      "top_20pct_lead_capture_pct": 65.3
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": 0.8151,
+      "pr_auc": 0.4889,
+      "brier_score": 0.0748,
+      "base_positive_rate_pct": 11.26,
+      "top_10pct_conversion_rate_pct": 53.1,
+      "lift_at_10pct": 4.71,
+      "top_20pct_lead_capture_pct": 66.59
+    }
+  },
+  "chronological_temporal_80_20_evaluation": {
+    "logistic_regression_balanced": {
+      "roc_auc": 0.7409,
+      "pr_auc": 0.5206,
+      "brier_score": 0.3287,
+      "base_positive_rate_pct": 30.83,
+      "top_10pct_conversion_rate_pct": 56.62,
+      "lift_at_10pct": 1.84,
+      "top_20pct_lead_capture_pct": 38.39
+    },
+    "random_forest_balanced": {
+      "roc_auc": 0.7194,
+      "pr_auc": 0.5176,
+      "brier_score": 0.2571,
+      "base_positive_rate_pct": 30.83,
+      "top_10pct_conversion_rate_pct": 62.94,
+      "lift_at_10pct": 2.04,
+      "top_20pct_lead_capture_pct": 37.17
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": 0.6496,
+      "pr_auc": 0.4326,
+      "brier_score": 0.249,
+      "base_positive_rate_pct": 30.83,
+      "top_10pct_conversion_rate_pct": 47.27,
+      "lift_at_10pct": 1.53,
+      "top_20pct_lead_capture_pct": 34.13
+    }
+  },
+  "empirical_crm_transfer_signals": {
+    "by_poutcome": {
+      "failure": 14.23,
+      "nonexistent": 8.83,
+      "success": 65.11
+    },
+    "by_contact": {
+      "cellular": 14.74,
+      "telephone": 5.23
+    },
+    "by_campaign_touches_bucket": {
+      "1_touch": 13.04,
+      "2_to_3_touches": 11.22,
+      "4_to_6_touches": 8.49,
+      "7_plus_touches": 4.61
+    }
+  },
+  "top_positive_lr_coefficients": [
+    {
+      "feature": "cat__month_mar",
+      "coef": 1.3116
+    },
+    {
+      "feature": "num__cons.price.idx",
+      "coef": 1.0954
+    },
+    {
+      "feature": "num__euribor3m",
+      "coef": 0.5034
+    },
+    {
+      "feature": "cat__month_aug",
+      "coef": 0.455
+    },
+    {
+      "feature": "cat__month_dec",
+      "coef": 0.3637
+    },
+    {
+      "feature": "num__nr.employed",
+      "coef": 0.3086
+    },
+    {
+      "feature": "cat__poutcome_success",
+      "coef": 0.302
+    },
+    {
+      "feature": "cat__job_retired",
+      "coef": 0.2972
+    }
+  ],
+  "top_negative_lr_coefficients": [
+    {
+      "feature": "num__emp.var.rate",
+      "coef": -2.2744
+    },
+    {
+      "feature": "cat__month_jun",
+      "coef": -0.7732
+    },
+    {
+      "feature": "cat__month_nov",
+      "coef": -0.6175
+    },
+    {
+      "feature": "cat__month_may",
+      "coef": -0.6128
+    },
+    {
+      "feature": "cat__poutcome_failure",
+      "coef": -0.3598
+    },
+    {
+      "feature": "cat__contact_telephone",
+      "coef": -0.3397
+    },
+    {
+      "feature": "num__pdays",
+      "coef": -0.2315
+    },
+    {
+      "feature": "cat__month_apr",
+      "coef": -0.2124
+    }
+  ]
+}

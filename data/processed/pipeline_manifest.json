@@ -1,0 +1,20 @@
+{
+  "pipeline_version": "1.0.0",
+  "source_path": "data\\raw\\Coffeeshop_Personalization_Campaign_Data.csv",
+  "source_sha256": "9b0bc4b5f074255c51fb71943662c0eca9d42580d3b42c66faaa9effd3b0031f",
+  "processed_at": "2026-11-17T02:44:06.054849+00:00",
+  "row_count": 1872,
+  "column_count_raw": 11,
+  "column_count_processed": 22,
+  "campaign_configurations_count": 36,
+  "weeks_per_configuration": 52,
+  "period_start": "2024-08-04",
+  "period_end": "2025-07-27",
+  "duplicate_rows": 0,
+  "missing_values_total": 0,
+  "spend_min": 81.64,
+  "spend_max": 446.18,
+  "spend_mean": 231.73,
+  "processed_csv_path": "data\\processed\\campaign_features_v1.csv",
+  "processed_csv_sha256": "1d7af800f0b59b5f12df3eecdc945fc5f942405c7849d92f7793ec272f967dd3"
+}

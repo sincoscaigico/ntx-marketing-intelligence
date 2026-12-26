@@ -1,0 +1,81 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+graphify-out/cache/
+*.log
+.cache/
+logs/
+
+# Virtual Environment
+.venv/
+.venv-py311/
+venv/
+ENV/
+env/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+frontend/.env.local
+frontend/.env.*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Databases & Local state
+*.sqlite3
+*.sqlite
+*.db
+backend/*.db
+*.bak
+*.backup
+*.dump
+*.db-*
+
+# Secrets and credentials
+*.pem
+*.key
+*.pgpass
+pgpass.conf
+secrets/
+credentials/
+
+# Private local datasets (keep project source data under data/raw/ tracked as needed)
+data/private/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.docker.example
