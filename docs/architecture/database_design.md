@@ -1,6 +1,6 @@
 # Thiết kế Cơ sở dữ liệu — Nền tảng NTX
 
-Tài liệu mô tả cấu trúc cơ sở dữ liệu thực tế của hệ thống NTX theo hai bản migration Alembic (`0001`, `0002`), gồm **33 bảng** (32 bảng nghiệp vụ/hệ thống và bảng `alembic_version`), áp dụng thống nhất trên **PostgreSQL 16** (môi trường chính) và **SQLite** (môi trường demo cục bộ `backend/local_demo.db`).
+Tài liệu mô tả cấu trúc cơ sở dữ liệu thực tế của hệ thống NTX theo chuỗi migration Alembic (`0001`–`0005`), gồm **33 bảng** (32 bảng nghiệp vụ/hệ thống và bảng `alembic_version`), áp dụng thống nhất trên **PostgreSQL 16** (môi trường chính) và **SQLite** (môi trường demo cục bộ `backend/local_demo.db`).
 
 ---
 
