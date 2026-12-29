@@ -248,19 +248,19 @@ export const ProjectsPage: React.FC = () => {
             <div className="ntx-micro-badges ntx-reveal ntx-delay-3">
               <div className="ntx-micro-badge">
                 <span className="ntx-micro-badge-icon" aria-hidden="true">{HERO_CHECK_ICON}</span>
-                <span>2,99x ROAS nhóm Dynamic Retargeting</span>
+                <span>Tối ưu hiệu quả lên tới 2,99x ROAS</span>
               </div>
               <div className="ntx-micro-badge">
                 <span className="ntx-micro-badge-icon" aria-hidden="true">{HERO_CHECK_ICON}</span>
-                <span>2,42x ROAS gộp · 52 tuần liên tục</span>
+                <span>Theo dõi hiệu suất minh bạch suốt 52 tuần</span>
               </div>
               <div className="ntx-micro-badge">
                 <span className="ntx-micro-badge-icon" aria-hidden="true">{HERO_CHECK_ICON}</span>
-                <span>1.872 quan sát · 36 cấu hình chuẩn hóa</span>
+                <span>Dự báo &amp; mô phỏng ngân sách trước khi chi</span>
               </div>
               <div className="ntx-micro-badge">
                 <span className="ntx-micro-badge-icon" aria-hidden="true">{HERO_CHECK_ICON}</span>
-                <span>4 vai trò RBAC · 14 quy trình khép kín</span>
+                <span>Đồng bộ Marketing – CRM, bảo mật chặt chẽ</span>
               </div>
             </div>
 
