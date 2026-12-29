@@ -22,11 +22,11 @@ interface ProjectShowcaseItem {
 
 const FILTER_TABS: readonly FilterTabItem[] = [
   { key: "all", label: "Tất cả" },
-  { key: "eda", label: "Phân tích EDA" },
-  { key: "clustering", label: "Phân cụm" },
-  { key: "ml", label: "Dự báo ML" },
-  { key: "decision", label: "Hỗ trợ quyết định" },
-  { key: "crm", label: "CRM & RBAC" },
+  { key: "eda", label: "Phân tích chiến dịch" },
+  { key: "clustering", label: "Phân nhóm hiệu suất" },
+  { key: "ml", label: "Dự báo hiệu suất" },
+  { key: "decision", label: "Mô phỏng ngân sách" },
+  { key: "crm", label: "CRM & Bảo mật" },
 ];
 
 const HERO_CHECK_ICON = (
@@ -39,154 +39,161 @@ const PROJECT_SHOWCASE_ITEMS: readonly ProjectShowcaseItem[] = [
   {
     id: "proj-eda-01",
     category: "eda",
-    impactBadge: "2,99x ROAS · Dynamic",
-    title: "Bóc tách hiệu suất 36 cấu hình chiến dịch trong 52 tuần liên tục",
+    impactBadge: "Tới 2,99x ROAS",
+    title: "Đo lường & tối ưu hiệu quả chiến dịch đa kênh theo từng tuần",
     summary:
-      "Chuẩn hóa 1.872 quan sát tuần để so sánh trực tiếp tầng phễu, cơ chế bám đuổi, định dạng sáng tạo và tệp đối tượng theo ROAS và CPA thực tế.",
-    tags: ["Phân tích EDA", "52 tuần dữ liệu", "ROAS 2,42x gộp"],
+      "Tổng hợp dữ liệu quảng cáo xuyên suốt 52 tuần để so sánh trực tiếp tầng phễu, chiến lược nhắm lại, thông điệp và tệp khách hàng theo ROAS và CPA thực tế.",
+    tags: ["Hiệu suất chiến dịch", "52 tuần liên tục"],
     metrics: [
-      { value: "2,99x ROAS", label: "Nhóm Dynamic Retargeting" },
-      { value: "1.872 dòng", label: "Chuỗi quan sát chuẩn hóa" },
+      { value: "2,99x", label: "ROAS nhóm nhắm lại động" },
+      { value: "52 tuần", label: "Theo dõi hiệu suất liên tục" },
     ],
     visualVariantClass: "ntx-project-visual-eda",
     visualChart: (
       <svg viewBox="0 0 260 76" width="100%" height="76" fill="none" aria-hidden="true">
-        <rect x="10" y="42" width="26" height="28" rx="4" fill="var(--chart-series-blue-soft)" />
-        <rect x="54" y="32" width="26" height="38" rx="4" fill="var(--chart-series-blue)" />
-        <rect x="98" y="24" width="26" height="46" rx="4" fill="var(--chart-series-teal)" />
-        <rect x="142" y="16" width="26" height="54" rx="4" fill="var(--chart-series-amber-light)" />
-        <rect x="186" y="10" width="26" height="60" rx="4" fill="var(--chart-series-amber)" />
+        <line x1="10" y1="68" x2="248" y2="68" stroke="#d6c8b0" strokeWidth="1" />
+        <rect x="18" y="42" width="26" height="26" rx="5" fill="#cbd5e1" />
+        <rect x="62" y="32" width="26" height="36" rx="5" fill="#94a3b8" />
+        <rect x="106" y="24" width="26" height="44" rx="5" fill="#0f766e" fillOpacity="0.72" />
+        <rect x="150" y="16" width="26" height="52" rx="5" fill="#d97706" fillOpacity="0.82" />
+        <rect x="194" y="10" width="26" height="58" rx="5" fill="#b45309" />
         <polyline
-          points="23,38 67,28 111,20 155,13 199,7 240,5"
-          stroke="var(--chart-series-amber-pale)"
-          strokeWidth="2.5"
+          points="31,37 75,27 119,19 163,12 207,6 242,4"
+          stroke="#0f172a"
+          strokeWidth="2.2"
           strokeLinecap="round"
         />
+        <circle cx="207" cy="6" r="3.5" fill="#b45309" stroke="#ffffff" strokeWidth="1.5" />
       </svg>
     ),
   },
   {
     id: "proj-cluster-02",
     category: "clustering",
-    impactBadge: "K = 4 cụm hành vi",
-    title: "Phân cụm cấu hình chiến dịch & nhận diện nhóm cần tối ưu lại ngân sách",
+    impactBadge: "4 nhóm hiệu suất",
+    title: "Phân nhóm chiến dịch sinh lời cao & phát hiện ngân sách kém hiệu quả",
     summary:
-      "Gom nhóm 36 cấu hình chiến dịch theo đặc trưng chi tiêu, chuyển đổi, CTR và ROAS nhằm tách rõ nhóm hiệu suất cao khỏi nhóm cần rà soát lại thông điệp.",
-    tags: ["Phân cụm K-Means", "36 cấu hình", "Hồ sơ cụm"],
+      "Tách bạch các nhóm chiến dịch mang lại chuyển đổi và hoàn vốn vượt trội khỏi nhóm cần điều chỉnh thông điệp, giúp đội ngũ tập trung ngân sách đúng chỗ.",
+    tags: ["Phân nhóm chiến dịch", "Tối ưu thông điệp"],
     metrics: [
-      { value: "4 cụm rõ rệt", label: "Theo Retargeting × Creative" },
-      { value: "$193,92 CPA", label: "CPA gộp toàn tập lịch sử" },
+      { value: "4 nhóm", label: "Đối chiếu Nhắm lại × Nội dung" },
+      { value: "$193,92", label: "Chi phí chuyển đổi (CPA) gộp" },
     ],
     visualVariantClass: "ntx-project-visual-cluster",
     visualChart: (
       <svg viewBox="0 0 260 76" width="100%" height="76" fill="none" aria-hidden="true">
-        <circle cx="52" cy="46" r="14" fill="var(--chart-series-sky-soft)" stroke="var(--chart-series-sky)" strokeWidth="1.5" />
-        <circle cx="62" cy="38" r="8" fill="var(--chart-series-sky)" />
-        <circle cx="132" cy="28" r="18" fill="var(--chart-series-amber-soft)" stroke="var(--chart-series-amber-light)" strokeWidth="1.5" />
-        <circle cx="136" cy="26" r="9" fill="var(--chart-series-amber-light)" />
-        <circle cx="206" cy="44" r="15" fill="var(--chart-series-teal-soft)" stroke="var(--chart-series-teal)" strokeWidth="1.5" />
-        <circle cx="202" cy="42" r="8" fill="var(--chart-series-teal)" />
+        <line x1="12" y1="68" x2="248" y2="68" stroke="#d6c8b0" strokeWidth="1" />
+        <line x1="130" y1="8" x2="130" y2="68" stroke="#d6c8b0" strokeDasharray="3 3" strokeWidth="1" />
+        <circle cx="56" cy="46" r="15" fill="#0f766e" fillOpacity="0.16" stroke="#0f766e" strokeWidth="1.5" />
+        <circle cx="62" cy="41" r="6.5" fill="#0f766e" />
+        <circle cx="132" cy="26" r="19" fill="#d97706" fillOpacity="0.18" stroke="#b45309" strokeWidth="1.6" />
+        <circle cx="136" cy="24" r="8" fill="#b45309" />
+        <circle cx="206" cy="42" r="14" fill="#1e3a8a" fillOpacity="0.14" stroke="#1e3a8a" strokeWidth="1.5" />
+        <circle cx="203" cy="40" r="6.5" fill="#1e3a8a" />
       </svg>
     ),
   },
   {
     id: "proj-ml-03",
     category: "ml",
-    impactBadge: "Ridge · Giải thích XAI",
-    title: "Dự báo chuyển đổi & ROAS kèm quy gán hệ số tuyến tính minh bạch",
+    impactBadge: "Dự báo minh bạch",
+    title: "Dự báo lượt chuyển đổi & ROAS kèm giải thích rõ yếu tố tác động",
     summary:
-      "Triển khai mô hình hồi quy Ridge ở hai chế độ ước lượng cấu hình và dự báo tuần kế tiếp (t+1), kèm quy gán từng biến và Permutation Importance.",
-    tags: ["Dự báo ML", "Giải thích mô hình", "Chống rò rỉ dữ liệu"],
+      "Ước lượng trước hiệu quả cho chiến dịch mới lẫn xu hướng tuần kế tiếp, đồng thời chỉ rõ yếu tố nào đang kéo tăng hoặc làm giảm tỷ suất hoàn vốn.",
+    tags: ["Dự báo hiệu suất", "Giải thích nguyên nhân"],
     metrics: [
-      { value: "2 chế độ dự báo", label: "Ước lượng & Dự báo t+1" },
-      { value: "100% giải thích", label: "Quy gán đóng góp yếu tố" },
+      { value: "2 kịch bản", label: "Chiến dịch mới & tuần kế tiếp" },
+      { value: "Minh bạch", label: "Chỉ rõ đóng góp từng yếu tố" },
     ],
     visualVariantClass: "ntx-project-visual-ml",
     visualChart: (
       <svg viewBox="0 0 260 76" width="100%" height="76" fill="none" aria-hidden="true">
+        <line x1="12" y1="68" x2="248" y2="68" stroke="#d6c8b0" strokeWidth="1" />
         <path
-          d="M12 58 C 60 52, 95 44, 140 30 C 180 18, 215 16, 248 10"
-          stroke="var(--chart-series-amber-light)"
-          strokeWidth="3"
+          d="M140 30 C 180 14, 215 10, 246 6 L 246 24 C 215 26, 180 28, 140 30 Z"
+          fill="#d97706"
+          fillOpacity="0.18"
+        />
+        <path
+          d="M14 58 C 60 52, 95 44, 140 30 C 180 18, 215 16, 246 11"
+          stroke="#b45309"
+          strokeWidth="2.8"
           strokeLinecap="round"
         />
-        <path
-          d="M140 30 C 180 12, 215 8, 248 4 L 248 22 C 215 24, 180 26, 140 30 Z"
-          fill="var(--chart-series-amber-soft)"
-        />
-        <circle cx="140" cy="30" r="4.5" fill="var(--color-surface)" stroke="var(--chart-series-amber-light)" strokeWidth="2" />
-        <circle cx="248" cy="10" r="4.5" fill="var(--chart-series-teal)" />
+        <circle cx="140" cy="30" r="4.5" fill="#ffffff" stroke="#b45309" strokeWidth="2.2" />
+        <circle cx="246" cy="11" r="4.5" fill="#0f766e" stroke="#ffffff" strokeWidth="1.5" />
       </svg>
     ),
   },
   {
     id: "proj-decision-04",
     category: "decision",
-    impactBadge: "What-If & Hòa vốn",
-    title: "Mô phỏng kịch bản ngân sách & cảnh báo vượt biên dữ liệu lịch sử",
+    impactBadge: "Mô phỏng & Hòa vốn",
+    title: "Mô phỏng phương án phân bổ ngân sách & cảnh báo rủi ro trước khi chi",
     summary:
-      "So sánh song song từ 2 đến 6 phương án cấu hình, tính điểm hòa vốn theo biên lợi nhuận gộp và tự động gắn cảnh báo khi ngân sách vượt dải quan sát.",
-    tags: ["Hỗ trợ quyết định", "Mô phỏng What-If", "Điểm hòa vốn"],
+      "So sánh song song đến 6 kịch bản đầu tư, tự động tính ngưỡng ROAS hòa vốn theo biên lợi nhuận gộp và gắn cảnh báo khi ngân sách vượt vùng an toàn.",
+    tags: ["Mô phỏng ngân sách", "Điểm hòa vốn"],
     metrics: [
-      { value: "2–6 kịch bản", label: "Đối chiếu song song" },
-      { value: "$82–$446/tuần", label: "Biên ngân sách an toàn" },
+      { value: "2–6 phương án", label: "Đối chiếu song song trực quan" },
+      { value: "Tự động", label: "Tính hòa vốn & cảnh báo rủi ro" },
     ],
     visualVariantClass: "ntx-project-visual-decision",
     visualChart: (
       <svg viewBox="0 0 260 76" width="100%" height="76" fill="none" aria-hidden="true">
-        <rect x="16" y="16" width="168" height="10" rx="5" fill="var(--chart-series-amber-light)" />
-        <rect x="16" y="34" width="128" height="10" rx="5" fill="var(--chart-series-teal)" />
-        <rect x="16" y="52" width="92" height="10" rx="5" fill="var(--chart-series-muted)" />
-        <line x1="152" y1="8" x2="152" y2="68" stroke="var(--chart-series-amber-pale)" strokeDasharray="4 3" strokeWidth="1.8" />
+        <rect x="16" y="14" width="186" height="12" rx="6" fill="#b45309" />
+        <rect x="16" y="34" width="142" height="12" rx="6" fill="#0f766e" />
+        <rect x="16" y="54" width="96" height="12" rx="6" fill="#94a3b8" />
+        <line x1="158" y1="6" x2="158" y2="70" stroke="#0f172a" strokeDasharray="4 3" strokeWidth="1.6" />
       </svg>
     ),
   },
   {
     id: "proj-crm-05",
     category: "crm",
-    impactBadge: "4 vai trò · 14 quy trình",
-    title: "Liên thông phễu tư vấn B2B vào CRM phân quyền bảo mật theo vai trò",
+    impactBadge: "CRM B2B & Bảo mật",
+    title: "Liên thông yêu cầu tư vấn từ website vào quy trình chăm sóc CRM B2B",
     summary:
-      "Kết nối trực tiếp yêu cầu tư vấn từ website vào luồng phân công kinh doanh, quản lý doanh nghiệp, lịch chăm sóc, lịch hẹn và nhật ký kiểm toán bất biến.",
-    tags: ["CRM B2B", "Phân quyền RBAC", "Bảo vệ PII"],
+      "Tự động tiếp nhận khách hàng tiềm năng, chấm điểm ưu tiên chăm sóc theo SLA, phân công phụ trách minh bạch và bảo vệ dữ liệu khách hàng theo vai trò.",
+    tags: ["Quản trị khách hàng", "Bảo mật phân quyền"],
     metrics: [
-      { value: "0% lộ lọt PII", label: "Tách biệt phễu ẩn danh" },
-      { value: "4 vai trò · 27 quyền", label: "Kiểm soát truy cập chặt" },
+      { value: "8 bước", label: "Quy trình chăm sóc khách hàng" },
+      { value: "2 tầng", label: "Che thông tin theo vai trò" },
     ],
     visualVariantClass: "ntx-project-visual-crm",
     visualChart: (
       <svg viewBox="0 0 260 76" width="100%" height="76" fill="none" aria-hidden="true">
-        <rect x="14" y="18" width="64" height="38" rx="7" fill="var(--chart-node-blue-bg)" stroke="var(--chart-series-blue)" />
-        <rect x="98" y="18" width="64" height="38" rx="7" fill="var(--chart-series-amber-soft)" stroke="var(--chart-series-amber-light)" />
-        <rect x="182" y="18" width="64" height="38" rx="7" fill="var(--chart-series-teal-soft)" stroke="var(--chart-series-teal)" />
-        <path d="M78 37h20M162 37h20" stroke="var(--chart-series-muted)" strokeWidth="2" strokeLinecap="round" />
+        <rect x="14" y="18" width="64" height="38" rx="8" fill="#ffffff" stroke="#1e3a8a" strokeWidth="1.5" />
+        <rect x="98" y="18" width="64" height="38" rx="8" fill="#fef3c7" stroke="#b45309" strokeWidth="1.5" />
+        <rect x="182" y="18" width="64" height="38" rx="8" fill="#ccfbf1" stroke="#0f766e" strokeWidth="1.5" />
+        <path d="M78 37h20M162 37h20" stroke="#64748b" strokeWidth="2" strokeLinecap="round" />
       </svg>
     ),
   },
   {
     id: "proj-eda-06",
     category: "eda",
-    impactBadge: "Kiểm định CSV tự động",
-    title: "Hệ thống kiểm định dữ liệu chiến dịch CSV & đối chiếu nguồn dữ liệu",
+    impactBadge: "Chuẩn hóa dữ liệu",
+    title: "Kiểm tra & chuẩn hóa dữ liệu chiến dịch tự động trước khi phân tích",
     summary:
-      "Tự động rà soát lược đồ cột, phát hiện giá trị bất thường, đối chiếu chỉ số dẫn xuất ROAS, CPA, CTR và lưu vết nguồn gốc bản ghi (lineage).",
-    tags: ["Phân tích EDA", "Chuẩn hóa CSV", "Kiểm định chất lượng"],
+      "Tự động rà soát định dạng, phát hiện bất thường số liệu và đối chiếu chỉ số ROAS, CPA, CTR để mọi báo cáo quản trị luôn nhất quán và tin cậy.",
+    tags: ["Kiểm soát chất lượng", "Tự động hóa"],
     metrics: [
-      { value: "100% tự động", label: "Kiểm tra lược đồ & biên" },
-      { value: "9 nhóm giải pháp", label: "Đồng bộ danh mục dịch vụ" },
+      { value: "100%", label: "Kiểm tra tự động khi nhập tệp" },
+      { value: "9 giải pháp", label: "Đồng bộ hệ sinh thái NTX" },
     ],
     visualVariantClass: "ntx-project-visual-quality",
     visualChart: (
       <svg viewBox="0 0 260 76" width="100%" height="76" fill="none" aria-hidden="true">
+        <line x1="12" y1="68" x2="248" y2="68" stroke="#d6c8b0" strokeWidth="1" />
         <polyline
-          points="14,52 56,46 98,48 140,26 182,28 224,14 248,16"
-          stroke="var(--chart-series-teal)"
+          points="14,52 56,46 98,48 140,26 182,28 224,14 246,16"
+          stroke="#0f766e"
           strokeWidth="2.6"
           strokeLinecap="round"
         />
         <polyline
-          points="14,62 56,58 98,55 140,46 182,42 224,36 248,34"
-          stroke="var(--chart-series-blue)"
+          points="14,62 56,58 98,55 140,46 182,42 224,36 246,34"
+          stroke="#b45309"
           strokeWidth="2"
           strokeDasharray="4 4"
           strokeLinecap="round"
@@ -231,18 +238,18 @@ export const ProjectsPage: React.FC = () => {
           <div className="ntx-hero-copy">
             <div className="ntx-hero-badge ntx-reveal">
               <span className="ntx-hero-badge-dot" aria-hidden="true" />
-              <span>DỰ ÁN & BẰNG CHỨNG THỰC NGHIỆM</span>
+              <span>DỰ ÁN &amp; GIẢI PHÁP ỨNG DỤNG</span>
               <span className="ntx-hero-badge-sep" aria-hidden="true">|</span>
               <span className="ntx-hero-badge-sub">NTX Case Studies</span>
             </div>
 
             <h1 id="projects-hero-heading" className="ntx-hero-headline ntx-reveal ntx-delay-1">
               Dấu ấn hiệu quả bằng{" "}
-              <span className="ntx-hero-highlight">con số thực tế</span> &amp; mô hình minh bạch.
+              <span className="ntx-hero-highlight">con số thực tế</span> &amp; quy trình minh bạch.
             </h1>
 
             <p className="ntx-hero-subtitle ntx-reveal ntx-delay-2">
-              Khám phá cách NTX giải quyết các bài toán phân tích chiến dịch, phân cụm hành vi, dự báo chuyển đổi, mô phỏng ngân sách và vận hành CRM phân quyền trên dữ liệu thực nghiệm.
+              Khám phá cách NTX giúp doanh nghiệp đo lường hiệu quả quảng cáo, dự báo doanh thu, mô phỏng ngân sách trước khi chi và quản trị phễu khách hàng B2B trên một nền tảng thống nhất.
             </p>
 
             <div className="ntx-micro-badges ntx-reveal ntx-delay-3">
@@ -266,7 +273,7 @@ export const ProjectsPage: React.FC = () => {
 
             <div className="ntx-hero-ctas ntx-reveal ntx-delay-4">
               <a href="#project-showcase-grid" className="ntx-btn-amber">
-                <span>Xem Các Hạng Mục Dự Án</span>
+                <span>Xem Các Hạng Mục</span>
                 <span className="ntx-arrow-icon" aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <path d="M10 4v12M5 11l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
@@ -274,7 +281,7 @@ export const ProjectsPage: React.FC = () => {
                 </span>
               </a>
               <Link to="/lien-he" className="ntx-btn-outline-navy">
-                Đặt Lịch Tư Vấn Giải Pháp
+                Đặt Lịch Tư Vấn
               </Link>
             </div>
           </div>
@@ -305,7 +312,7 @@ export const ProjectsPage: React.FC = () => {
           <div className="home-section-head ntx-section-head-compact">
             <div>
               <h2 id="projects-grid-heading" className="home-section-title">
-                Các bài toán dữ liệu &amp; quản trị tiêu biểu trên nền tảng NTX
+                Các hạng mục giải pháp &amp; ứng dụng tiêu biểu tại NTX
               </h2>
             </div>
           </div>
