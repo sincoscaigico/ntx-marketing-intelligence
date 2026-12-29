@@ -434,58 +434,56 @@ export const ConsultationPage: React.FC = () => {
         </div>
 
         <div className="ntx-consult-split">
-          {/* Left Column: Info + App Preview Mockup */}
-          <aside className="ntx-consult-left" aria-label="Thông tin hỗ trợ và mô phỏng nền tảng">
+          {/* Left Column: Real 3-step Consultation Process + Commitments */}
+          <aside className="ntx-consult-left" aria-label="Quy trình tư vấn và cam kết NTX">
             <div className="ntx-app-preview-card ntx-reveal">
-              <div className="ntx-mockup-topbar">
-                <div className="ntx-mockup-dots">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <span className="mono">NTX WORKSPACE · DỰ BÁO & KỊCH BẢN</span>
-              </div>
+              <div className="ntx-consult-eyebrow">QUY TRÌNH LÀM VIỆC 1:1</div>
 
               <h2 className="ntx-preview-title">
                 Quy trình chuẩn bị phiên tư vấn 1:1
               </h2>
               <p className="ntx-preview-copy">
-                Ngay khi tiếp nhận yêu cầu, hệ thống phân loại bài toán theo nhóm năng lực để chuyên gia phân tích và trưởng nhóm tư vấn chuẩn bị sẵn khung đối chiếu:
+                Ngay khi tiếp nhận yêu cầu, đội ngũ NTX triển khai 3 bước chuẩn bị rõ ràng trước buổi trao đổi cùng doanh nghiệp:
               </p>
+
+              <ol className="ntx-consult-steps">
+                <li>
+                  <span className="ntx-consult-step-badge">1</span>
+                  <div>
+                    <strong>Tiếp nhận &amp; phân loại bài toán</strong>
+                    <span>Ghi nhận mục tiêu, ngành hàng và nhóm giải pháp bạn ưu tiên.</span>
+                  </div>
+                </li>
+                <li>
+                  <span className="ntx-consult-step-badge">2</span>
+                  <div>
+                    <strong>Dựng khung phân tích &amp; mô phỏng</strong>
+                    <span>Chuẩn bị sẵn kịch bản ngân sách, ROAS và ngưỡng hòa vốn tham khảo.</span>
+                  </div>
+                </li>
+                <li>
+                  <span className="ntx-consult-step-badge">3</span>
+                  <div>
+                    <strong>Trao đổi trực tiếp cùng chuyên gia</strong>
+                    <span>Trình bày phương án triển khai rõ ràng, phù hợp quy mô đội ngũ.</span>
+                  </div>
+                </li>
+              </ol>
 
               <div className="ntx-preview-stats">
                 <div className="ntx-preview-stat-tile">
-                  <div className="ntx-mockup-kpi-label">Chuỗi phân tích mẫu</div>
-                  <div className="mono ntx-preview-stat-amber">
-                    52 tuần · 36 cấu hình
+                  <div className="ntx-mockup-kpi-label">Thời gian phản hồi</div>
+                  <div className="ntx-preview-stat-amber">
+                    Trong 24 giờ
                   </div>
                 </div>
                 <div className="ntx-preview-stat-tile">
-                  <div className="ntx-mockup-kpi-label">Dịch vụ đang chọn</div>
-                  <div className="mono ntx-preview-stat-teal">
+                  <div className="ntx-mockup-kpi-label">Dịch vụ đã chọn</div>
+                  <div className="ntx-preview-stat-teal">
                     {selectedServiceObjects.length} giải pháp
                   </div>
                 </div>
               </div>
-
-              <svg viewBox="0 0 320 82" width="100%" height="82" fill="none" aria-hidden="true">
-                <rect x="0" y="0" width="320" height="82" rx="10" fill="rgba(10, 22, 40, 0.55)" />
-                <polyline
-                  points="18,62 68,54 118,46 168,36 218,22 268,18 302,12"
-                  stroke="var(--chart-series-amber-light)"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                />
-                <polyline
-                  points="18,68 68,62 118,58 168,50 218,44 268,40 302,38"
-                  stroke="var(--chart-series-sky)"
-                  strokeWidth="2"
-                  strokeDasharray="4 4"
-                  strokeLinecap="round"
-                />
-                <circle cx="218" cy="22" r="4" fill="var(--chart-series-teal)" />
-                <circle cx="302" cy="12" r="4.5" fill="var(--chart-series-amber-light)" />
-              </svg>
 
               {selectedServiceObjects.length > 0 && (
                 <div className="ntx-preview-selected">

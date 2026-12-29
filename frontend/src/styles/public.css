@@ -2998,66 +2998,136 @@
 }
 
 .ntx-app-preview-card {
-  background:
-    radial-gradient(ellipse 70% 70% at 88% 12%, rgba(207, 130, 23, 0.16) 0%, transparent 55%),
-    linear-gradient(155deg, #0a1628 0%, #13274a 100%);
+  background: #ffffff;
   border-radius: 18px;
   padding: 26px;
-  color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: var(--shadow-lg);
+  color: #0f172a;
+  border: 1px solid var(--public-rule);
+  box-shadow: var(--shadow-xs);
+}
+
+.ntx-consult-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #b45309;
+  background: #fef3c7;
+  border: 1px solid rgba(180, 83, 9, 0.22);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 12px;
 }
 
 .ntx-preview-title {
   font-size: 1.15rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #0f172a;
   margin-bottom: 8px;
 }
 
 .ntx-preview-copy {
-  font-size: 0.86rem;
-  color: #cbd5e1;
+  font-size: 0.87rem;
+  color: #475569;
   line-height: 1.6;
   margin-bottom: 16px;
+}
+
+.ntx-consult-steps {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ntx-consult-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.ntx-consult-step-badge {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid rgba(180, 83, 9, 0.28);
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.ntx-consult-steps li strong {
+  display: block;
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.ntx-consult-steps li span {
+  display: block;
+  font-size: 0.81rem;
+  color: #475569;
+  line-height: 1.5;
 }
 
 .ntx-preview-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 4px;
 }
 
 .ntx-preview-stat-tile {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #faf6ee;
+  border: 1px solid var(--public-rule);
   border-radius: 10px;
-  padding: 12px;
+  padding: 11px 12px;
+}
+
+.ntx-preview-stat-tile .ntx-mockup-kpi-label {
+  color: #64748b;
+  font-size: 0.74rem;
+  font-weight: 600;
+  margin-bottom: 3px;
 }
 
 .ntx-preview-stat-amber {
-  font-size: 1.04rem;
+  font-size: 0.98rem;
   font-weight: 800;
-  color: var(--chart-series-amber-light);
+  color: #b45309;
+  white-space: nowrap;
 }
 
 .ntx-preview-stat-teal {
-  font-size: 1.04rem;
+  font-size: 0.98rem;
   font-weight: 800;
-  color: #5eead4;
+  color: #0f766e;
+  white-space: nowrap;
 }
 
 .ntx-preview-selected {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--public-rule);
+}
+
+.ntx-promise-link {
+  white-space: nowrap;
 }
 
 .ntx-preview-selected-label {
   font-size: 0.76rem;
   font-weight: 700;
-  color: var(--chart-series-amber-pale);
+  color: #475569;
   margin-bottom: 8px;
 }
 
@@ -3073,17 +3143,17 @@
   gap: 6px;
   padding: 5px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  background: rgba(245, 158, 11, 0.18);
-  color: #ffffff;
+  border: 1px solid rgba(180, 83, 9, 0.28);
+  background: #fef3c7;
+  color: #92400e;
   font-size: 0.76rem;
   font-weight: 600;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .ntx-preview-chip:hover:not(:disabled) {
-  background: rgba(245, 158, 11, 0.3);
-  border-color: var(--chart-series-amber-light);
+  background: #fde68a;
+  border-color: #b45309;
 }
 
 .ntx-promise-card {
