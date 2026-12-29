@@ -202,16 +202,11 @@ try {
   const projImgsOk = await cdp.eval(`Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0)`);
   check("UI-02 Public Projects renders & project-banner.png loads cleanly", projImgsOk);
 
-  // 2. MARKETING_ANALYST -> Analytics KAG Tab -> Live Predict & Top 3
+  // 2. MARKETING_ANALYST -> Analytics page loads main campaign intelligence views
   check("UI-03 Login MARKETING_ANALYST", await login(cdp, "analyst@mip.vn"));
   await spaNavigate(cdp, "/internal/analytics");
-  await waitForText(cdp, "Đối chứng Facebook Ads (KAG)");
-  await clickButtonByText(cdp, "Đối chứng Facebook Ads (KAG)");
-  const kagTabReady = await waitForText(cdp, "Dự báo & Gợi ý thử nghiệm nhắm mục tiêu");
-  check("UI-04 KAG Tab renders Predictor form", kagTabReady);
-  await clickButtonByText(cdp, "Dự báo & Gợi ý");
-  const kagResultReady = await waitForText(cdp, "3 phân khúc gợi ý thử nghiệm");
-  check("UI-05 KAG Predictor runs live & displays Top 3 high-support recommendations", kagResultReady);
+  const analyticsReady = await waitForText(cdp, "Phân tích chiến dịch");
+  check("UI-04 Analytics dashboard renders main campaign analysis views", analyticsReady);
 
   // 3. SALES_MANAGER -> Accounts Create/Edit/Assign + Contacts + Leads Create/Edit + Lead Priority/SLA card
   check("UI-06 Login SALES_MANAGER", await login(cdp, "sales.manager@mip.vn"));

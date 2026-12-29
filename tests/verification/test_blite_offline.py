@@ -19,25 +19,7 @@ os.environ.pop("GEMINI_API_KEY", None)
 
 from app.schemas.decision_support import DecisionExplanationRequest, WhatIfScenarioRequest
 from app.services.decision_support_service import generate_advisor_explanation, run_what_if_scenario
-from app.services.external_benchmark_service import get_kag_benchmark_report, get_uci_lead_scoring_benchmark
 from app.services.lead_scoring_service import compute_lead_intelligence
-
-
-def test_external_benchmarks() -> None:
-    kag = get_kag_benchmark_report()
-    assert kag["kpis"]["row_count"] == 1143
-    assert kag["kpis"]["total_impressions"] == 213434828
-    assert kag["kpis"]["total_clicks"] == 38165
-    assert kag["kpis"]["weighted_ctr_pct"] > 0
-    assert kag["ml_benchmark"]["approved_conversion"]["holdout_test20"]["ridge_alpha_10"]["r2"] > 0.30
-    print("[PASS] T01 KAG Facebook Ads benchmark (1,143 rows, weighted CTR/CVR/CPC/CPA & Ridge holdout)")
-
-    uci = get_uci_lead_scoring_benchmark()
-    assert uci["row_count"] == 41188
-    assert uci["dropped_leakage_columns"] == ["duration"]
-    assert uci["stratified_80_20_evaluation"]["logistic_regression_balanced"]["roc_auc"] > 0.79
-    assert uci["chronological_temporal_80_20_evaluation"]["logistic_regression_balanced"]["roc_auc"] > 0.73
-    print("[PASS] T02 UCI Bank Marketing lead scoring benchmark (41,188 rows, duration dropped, temporal & stratified AUC)")
 
 
 def test_lead_scoring_and_sla() -> None:
@@ -166,9 +148,8 @@ def check_protected_csv_and_artifacts() -> None:
 
 
 if __name__ == "__main__":
-    test_external_benchmarks()
     test_lead_scoring_and_sla()
     test_dss_upgrades()
     check_protected_csv_and_artifacts()
     test_frontend_suite()
-    print("\nALL B-LITE BACKEND + FRONTEND OFFLINE CHECKS PASSED 100%!")
+    print("\nALL OFFLINE BACKEND + FRONTEND CHECKS PASSED 100%!")

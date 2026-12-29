@@ -1,12 +1,15 @@
-Timestamp: 2026-12-29 16:53:32 +07:00
-Branch: pre-submission
-Environment: Vite http://127.0.0.1:5173 + FastAPI http://127.0.0.1:8001 (SQLite backend/local_demo.db)
-Command: NTX_FRONTEND_URL=http://127.0.0.1:5173 NTX_QA_ACCOUNTS_FILE=<temp> node tests/verification/verify_e2e_ui_full.mjs
-Exit Code: 1
-
 [PASS] UI-01 Public Home renders & hero-banner.png loads cleanly
 [PASS] UI-02 Public Projects renders & project-banner.png loads cleanly
 [FAIL] UI-03 Login MARKETING_ANALYST
-Error: Button not found: Đối chứng Facebook Ads (KAG)
-    at clickButtonByText (tests/verification/verify_e2e_ui_full.mjs:108:18)
-    at tests/verification/verify_e2e_ui_full.mjs:209:3
+[FAIL] UI-04 Analytics dashboard renders main campaign analysis views
+[FAIL] UI-06 Login SALES_MANAGER
+[FAIL] UI-07 SALES_MANAGER sees '+ Tạo doanh nghiệp' button
+file:///C:/Users/Asus/Desktop/marketing-intelligence-platform/tests/verification/verify_e2e_ui_full.mjs:108
+  if (!ok) throw new Error(`Button not found: ${text}`);
+                 ^
+System.Management.Automation.RemoteException
+Error: Button not found: + Tạo doanh nghiệp
+    at clickButtonByText (file:///C:/Users/Asus/Desktop/marketing-intelligence-platform/tests/verification/verify_e2e_ui_full.mjs:108:18)
+    at async file:///C:/Users/Asus/Desktop/marketing-intelligence-platform/tests/verification/verify_e2e_ui_full.mjs:218:3
+System.Management.Automation.RemoteException
+Node.js v24.22.1

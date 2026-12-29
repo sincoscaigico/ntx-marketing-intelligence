@@ -1,11 +1,3 @@
-DEMO_BACKEND_REFRESHED: ntx-demo-backend:94b1623 | health=healthy
-CONTAINER: /mip_sandbox_e4_20261202-postgres-1 | Running=true | Health=healthy
-CONTAINER: /mip_sandbox_e4_20261202-mip-backend-1 | Running=true | Health=healthy
-CONTAINER: /mip_clean_demo-postgres-1 | Running=true | Health=healthy
-CONTAINER: /ntx-demo-postgres-1 | Running=true | Health=healthy
-CONTAINER: /ntx-demo-backend-1 | Running=true | Health=healthy
-FRONTEND_CLEAN: True
-CSV_SHA256: 9B0BC4B5F074255C51FB71943662C0ECA9D42580D3B42C66FAAA9EFFD3B0031F
 [PASS] Login admin@mip.vn — HTTP 200
 [PASS] /auth/me admin@mip.vn — role=ADMIN
 [PASS] Login sales.manager@mip.vn — HTTP 200
@@ -21,10 +13,10 @@ CSV_SHA256: 9B0BC4B5F074255C51FB71943662C0ECA9D42580D3B42C66FAAA9EFFD3B0031F
 [PASS] RBAC SalesStaff blocked from /analytics/summary — HTTP 403
 [PASS] RBAC SalesStaff blocked from /ml/explainability — HTTP 403
 [PASS] RBAC SalesStaff blocked from /crm/contact-inquiries — HTTP 403
-[PASS] RBAC Sales1 vs Sales2 leads disjoint — s1=4, s2=3
+[PASS] RBAC Sales1 vs Sales2 leads disjoint — s1=1, s2=1
 [PASS] RBAC Sales1 blocked from Sales2 lead detail — HTTP 403
 [PASS] CRM 2-tier masked shared directory for Sales1 — tiers=['FULL', 'SHARED_MASKED']
-[PASS] CRM Lead Intelligence on list — total=9, high=4, sla_overdue=2
+[PASS] CRM Lead Intelligence on list — total=2, high=2, sla_overdue=2
 [PASS] CRM Lead Intelligence on detail — HTTP 200
 [PASS] CRM Dashboard Summary (Manager) — HTTP 200
 [PASS] Admin Audit Logs — HTTP 200
@@ -40,8 +32,6 @@ CSV_SHA256: 9B0BC4B5F074255C51FB71943662C0ECA9D42580D3B42C66FAAA9EFFD3B0031F
 [PASS] GET /analytics/data-quality — HTTP 200
 [PASS] GET /analytics/kpi-governance — HTTP 200
 [PASS] GET /analytics/lead-funnel-summary — HTTP 200
-[PASS] GET /analytics/external/kag-benchmark — HTTP 200
-[PASS] GET /analytics/external/uci-lead-scoring — HTTP 200
 [PASS] POST /ml/predictions (Config) — HTTP 200
 [PASS] GET /ml/explainability — HTTP 200
 [PASS] GET /ml/diagnostics — HTTP 200
@@ -49,4 +39,4 @@ CSV_SHA256: 9B0BC4B5F074255C51FB71943662C0ECA9D42580D3B42C66FAAA9EFFD3B0031F
 [PASS] POST /decision-support/what-if (alternatives + break_even label) — HTTP 200, alts=2, be=CHUA_CAU_HINH_BIEN_LOI_NHUAN
 [PASS] POST /decision-support/advisor (user_question 45% -> 2.22x) — HTTP 200, qa=2.22
 
-E2E API SUMMARY: 42/42 PASS | FAIL=0
+E2E API SUMMARY: 40/40 PASS | FAIL=0

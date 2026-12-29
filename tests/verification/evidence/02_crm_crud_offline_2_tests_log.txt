@@ -1,7 +1,2 @@
-Timestamp: 2026-12-29 16:48:15 +07:00
-Branch: pre-submission (base 357b227)
-Command: node tests/verification/verify_crm_crud_offline.mjs
-Exit Code: 0
-
 [PASS] RBAC capabilities verified across 4 roles (ADMIN, SALES_MANAGER, SALES_STAFF, MARKETING_ANALYST)
 [PASS] All 7 CRM CRUD write methods conform strictly to Backend Pydantic extra='forbid' schemas

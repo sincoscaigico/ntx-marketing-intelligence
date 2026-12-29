@@ -14,10 +14,6 @@ import type {
   DatasetImportExecutionData,
   DatasetImportListEnvelope,
   DatasetListQuery,
-  KagBenchmarkReport,
-  KagPredictionOptions,
-  KagPredictRequest,
-  KagPredictResponse,
   KpiGovernanceSpecData,
   RetargetingAnalyticsResponse,
 } from "../types/analytics";
@@ -597,56 +593,6 @@ export const analyticsService = {
       }
     );
     return assertSingleObjectData<DatasetImportExecutionData>(res, "/datasets/import");
-  },
-
-  /** `GET /api/v1/analytics/external/kag-benchmark` (`analytics:campaign:read`) */
-  async getExternalKagBenchmark(signal?: AbortSignal): Promise<KagBenchmarkReport> {
-    const endpoint = "/analytics/external/kag-benchmark";
-    const res = await apiRequest<SingleDataEnvelope<KagBenchmarkReport>>(endpoint, {
-      method: "GET",
-      signal,
-    });
-    return assertSingleObjectData<KagBenchmarkReport>(
-      res,
-      endpoint,
-      (obj) => typeof obj.benchmark_id === "string" && isPlainRecord(obj.kpis)
-    );
-  },
-
-  async getKagPredictionOptions(signal?: AbortSignal): Promise<KagPredictionOptions> {
-    const endpoint = "/analytics/external/kag-options";
-    const res = await apiRequest<SingleDataEnvelope<KagPredictionOptions>>(endpoint, {
-      method: "GET",
-      signal,
-    });
-    return assertSingleObjectData<KagPredictionOptions>(
-      res,
-      endpoint,
-      (obj) => Array.isArray(obj.campaigns) && Array.isArray(obj.interests)
-    );
-  },
-
-  async predictKagTargeting(
-    payload: KagPredictRequest,
-    signal?: AbortSignal
-  ): Promise<KagPredictResponse> {
-    const endpoint = "/analytics/external/kag-predict";
-    const res = await apiRequest<SingleDataEnvelope<KagPredictResponse>>(endpoint, {
-      method: "POST",
-      body: {
-        campaign_id: payload.campaign_id,
-        age: payload.age,
-        gender: payload.gender,
-        interest: payload.interest,
-        spent_usd: payload.spent_usd,
-      },
-      signal,
-    });
-    return assertSingleObjectData<KagPredictResponse>(
-      res,
-      endpoint,
-      (obj) => isPlainRecord(obj.prediction) && Array.isArray(obj.top_recommendations)
-    );
   },
 };
 

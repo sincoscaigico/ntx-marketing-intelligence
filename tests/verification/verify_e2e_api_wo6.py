@@ -109,7 +109,7 @@ def main() -> None:
     st_aud_mgr, _ = req("/crm/audit-logs?page=1&page_size=10", token=mgr)
     check("Manager CRM Audit Logs", st_aud_mgr == 200, f"HTTP {st_aud_mgr}")
 
-    # 4. Analytics + External KAG & UCI Benchmarks
+    # 4. Analytics endpoints
     for ep in [
         "/analytics/summary",
         "/analytics/funnel",
@@ -122,8 +122,6 @@ def main() -> None:
         "/analytics/data-quality",
         "/analytics/kpi-governance",
         "/analytics/lead-funnel-summary",
-        "/analytics/external/kag-benchmark",
-        "/analytics/external/uci-lead-scoring",
     ]:
         st, body = req(ep, token=anl)
         check(f"GET {ep}", st == 200, f"HTTP {st}")

@@ -157,7 +157,7 @@ The palette separates **editorial brand warmth** (public conversion) from **anal
 
 ### Secondary
 - **Burnished Amber** (`--color-amber: #cf8217`, hover `#b46a0d`, deep `#8c4f08`, subtle `#fef6e7`, border `#edd3a4`): Public primary CTA buttons (`.ntx-btn-amber`), brand highlight accents, numbered workflow indicators, and consultation promise numerals.
-- **Signal Teal** (`--color-accent: #0f766e`, hover `#115e59`, subtle `#f0fdfa`): Analytical secondary accent, KAG benchmark highlights, positive confirmation chips, and secondary chart series.
+- **Signal Teal** (`--color-accent: #0f766e`, hover `#115e59`, subtle `#f0fdfa`): Analytical secondary accent, positive confirmation chips, and secondary chart series.
 
 ### Neutral
 - **Public Paper Plane:** Warm Alabaster (`#fcf9f2`), Warm Ivory (`#f6efe0`), Alabaster Alt (`#faf8f4`), Muted Band (`#f5f1e8`), and warm hairline rules (`--public-rule: #e6dfd2`, `--public-rule-strong: #d5cab7`).

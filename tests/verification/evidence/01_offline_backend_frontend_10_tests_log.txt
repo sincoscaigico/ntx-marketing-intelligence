@@ -1,10 +1,3 @@
-Timestamp: 2026-12-29 16:48:15 +07:00
-Branch: pre-submission (base 357b227)
-Command: .\.venv\Scripts\python.exe tests/verification/test_blite_offline.py
-Exit Code: 0
-
-[PASS] T01 KAG Facebook Ads benchmark (1,143 rows, weighted CTR/CVR/CPC/CPA & Ridge holdout)
-[PASS] T02 UCI Bank Marketing lead scoring benchmark (41,188 rows, duration dropped, temporal & stratified AUC)
 [PASS] T03 CRM Lead Scoring & SLA Overdue logic (HIGH / SLA_OVERDUE / CLOSED)
 [PASS] T04 What-If auto-alternatives (2 suggestions) & explicit missing break-even label
 [PASS] T05 Decision Advisor deterministic user_question parsing (45% margin -> 2.22x break-even + risk answer)
@@ -16,4 +9,4 @@ Exit Code: 0
 [PASS] FE ac02-u1-auth-offline (EXIT=0)
 [PASS] FE ac02-u4-contracts-offline (EXIT=0)
 
-ALL B-LITE BACKEND + FRONTEND OFFLINE CHECKS PASSED 100%!
+ALL OFFLINE BACKEND + FRONTEND CHECKS PASSED 100%!

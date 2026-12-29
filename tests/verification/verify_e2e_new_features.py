@@ -1,4 +1,4 @@
-"""Live E2E API verification for newly added KAG Targeting Predictor & CRM CRUD flows on DemoPG (8010)."""
+"""Live E2E API verification for CRM CRUD, Lead Priority/SLA, RBAC, 503 lock & Audit Logs."""
 
 from __future__ import annotations
 
@@ -64,57 +64,7 @@ def main() -> None:
     analyst_tok = login("MARKETING_ANALYST")
     admin_tok = login("ADMIN")
 
-    # 1. KAG Predictor endpoints (GET kag-options & POST kag-predict)
-    st, opts = req("GET", "/analytics/external/kag-options", token=analyst_tok)
-    check("KAG-01 GET /analytics/external/kag-options (ANALYST 200)", st == 200 and len(opts["data"]["interests"]) == 40, str(st))
-
-    st, pred = req(
-        "POST",
-        "/analytics/external/kag-predict",
-        token=analyst_tok,
-        body={"campaign_id": "936", "age": "30-34", "gender": "M", "interest": "15", "spent_usd": 50},
-    )
-    d = pred.get("data", {})
-    check(
-        "KAG-02 POST /analytics/external/kag-predict (ANALYST 200, 80 combos, Top 3 >=33 ads)",
-        st == 200
-        and d.get("combinations_evaluated") == 80
-        and len(d.get("top_recommendations", [])) == 3
-        and all(r["historical_interest_ads"] >= 33 for r in d["top_recommendations"]),
-        str((st, d.get("combinations_evaluated"))),
-    )
-
-    st, pred_warn = req(
-        "POST",
-        "/analytics/external/kag-predict",
-        token=mgr_tok,
-        body={"campaign_id": "1178", "age": "45-49", "gender": "F", "interest": "16", "spent_usd": 700},
-    )
-    check(
-        "KAG-03 Extrapolation & high-CPA guardrail warnings triggered (SALES_MANAGER 200)",
-        st == 200
-        and pred_warn["data"]["reliability_status"] == "EXTRAPOLATED_SPEND"
-        and len(pred_warn["data"]["warnings"]) == 3,
-        str(st),
-    )
-
-    st, _ = req(
-        "POST",
-        "/analytics/external/kag-predict",
-        token=analyst_tok,
-        body={"campaign_id": "936", "age": "30-34", "gender": "M", "interest": "9999", "spent_usd": 50},
-    )
-    check("KAG-04 Invalid interest rejected (422)", st == 422, str(st))
-
-    st, _ = req(
-        "POST",
-        "/analytics/external/kag-predict",
-        token=staff1_tok,
-        body={"campaign_id": "936", "age": "30-34", "gender": "M", "interest": "15", "spent_usd": 50},
-    )
-    check("KAG-05 SALES_STAFF blocked from analytics KAG predict (403)", st == 403, str(st))
-
-    # 2. Full CRM CRUD lifecycle on PostgreSQL (using realistic synthetic record)
+    # 1. Full CRM CRUD lifecycle on PostgreSQL (using realistic synthetic record)
     st, emps_res = req("GET", "/crm/employees", token=mgr_tok)
     emps = emps_res.get("data", [])
     check("CRM-01 GET /crm/employees (SALES_MANAGER 200)", st == 200 and len(emps) >= 2, str(st))

@@ -1,10 +1,8 @@
 
 from app.core.db_ownership import assert_owned_database
 from datetime import date
-from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.core.security import require_permissions
@@ -34,12 +32,6 @@ from app.services.data_pipeline_service import (
     generate_eda_report,
     segment_campaign_configurations,
     verify_active_dataset_quality,
-)
-from app.services.external_benchmark_service import (
-    get_kag_benchmark_report,
-    get_kag_prediction_options,
-    get_uci_lead_scoring_benchmark,
-    predict_kag_targeting,
 )
 
 MARKETING_INTELLIGENCE_GUARD = Depends(
@@ -305,69 +297,5 @@ def get_lead_funnel_summary(
 ) -> dict:
     assert_owned_database(db)
     return get_anonymous_lead_funnel_summary(db=db)
-
-
-@router.get(
-    "/external/kag-benchmark",
-    dependencies=[MARKETING_INTELLIGENCE_GUARD],
-    summary="Đối chứng đa bộ dữ liệu: Facebook Ads (KAG_conversion_data.csv, 0% PII)",
-)
-def get_external_kag_benchmark() -> dict:
-    return {
-        "success": True,
-        "data": get_kag_benchmark_report(),
-    }
-
-
-class KagPredictRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    campaign_id: Literal["916", "936", "1178"]
-    age: Literal["30-34", "35-39", "40-44", "45-49"]
-    gender: Literal["F", "M"]
-    interest: str = Field(..., min_length=1, max_length=10)
-    spent_usd: float = Field(..., gt=0, le=1000)
-
-
-@router.get(
-    "/external/kag-options",
-    dependencies=[MARKETING_INTELLIGENCE_GUARD],
-    summary="Danh sách tham số hợp lệ cho mô hình dự báo & gợi ý nhắm mục tiêu KAG",
-)
-def get_external_kag_options() -> dict:
-    return {
-        "success": True,
-        "data": get_kag_prediction_options(),
-    }
-
-
-@router.post(
-    "/external/kag-predict",
-    dependencies=[MARKETING_INTELLIGENCE_GUARD],
-    summary="Dự báo chuyển đổi và gợi ý Top 3 phân khúc mục tiêu KAG Facebook Ads (chống rò rỉ dữ liệu)",
-)
-def post_external_kag_predict(payload: KagPredictRequest) -> dict:
-    return {
-        "success": True,
-        "data": predict_kag_targeting(
-            campaign_id=payload.campaign_id,
-            age=payload.age,
-            gender=payload.gender,
-            interest=payload.interest,
-            spent_usd=payload.spent_usd,
-        ),
-    }
-
-
-@router.get(
-    "/external/uci-lead-scoring",
-    dependencies=[MARKETING_INTELLIGENCE_GUARD],
-    summary="Tham chiếu ngoại tuyến độc lập: UCI Bank Marketing (duration excluded, 0% PII; không dùng làm trọng số CRM)",
-)
-def get_external_uci_lead_scoring() -> dict:
-    return {
-        "success": True,
-        "data": get_uci_lead_scoring_benchmark(),
-    }
 
 
