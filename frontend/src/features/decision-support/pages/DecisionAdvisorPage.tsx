@@ -76,6 +76,28 @@ const SUGGESTED_QUESTIONS: readonly { readonly label: string; readonly prompt: s
   },
 ];
 
+const ADVISOR_FUNNEL_LABELS: Readonly<Record<DecisionFunnel, string>> = {
+  TOFU: "Đầu phễu · Nhận diện",
+  MOFU: "Giữa phễu · Cân nhắc",
+  BOFU: "Cuối phễu · Chốt đơn",
+};
+
+const ADVISOR_RETARGETING_LABELS: Readonly<Record<DecisionRetargeting, string>> = {
+  Standard: "Mẫu cố định (Chuẩn)",
+  Dynamic: "Động (SP vừa xem)",
+};
+
+const ADVISOR_AUDIENCE_LABELS: Readonly<Record<DecisionAudience, string>> = {
+  Custom: "Khách quen (Custom)",
+  "Lookalike_1%": "Tương tự 1% (Gần)",
+  "Lookalike_5%": "Mở rộng 5% (Rộng)",
+};
+
+const ADVISOR_CREATIVE_LABELS: Readonly<Record<DecisionCreative, string>> = {
+  Low: "Nội dung chung (Thấp)",
+  High: "Nội dung riêng (Cao)",
+};
+
 export const DecisionAdvisorPage: React.FC = () => {
   const { user } = useAuth();
   const location = useLocation();
@@ -250,7 +272,7 @@ export const DecisionAdvisorPage: React.FC = () => {
               >
                 {DECISION_FUNNELS.map((o) => (
                   <option key={o} value={o}>
-                    {o}
+                    {ADVISOR_FUNNEL_LABELS[o]}
                   </option>
                 ))}
               </select>
@@ -270,7 +292,7 @@ export const DecisionAdvisorPage: React.FC = () => {
               >
                 {DECISION_RETARGETING.map((o) => (
                   <option key={o} value={o}>
-                    {o}
+                    {ADVISOR_RETARGETING_LABELS[o]}
                   </option>
                 ))}
               </select>
@@ -290,7 +312,7 @@ export const DecisionAdvisorPage: React.FC = () => {
               >
                 {DECISION_AUDIENCES.map((o) => (
                   <option key={o} value={o}>
-                    {o}
+                    {ADVISOR_AUDIENCE_LABELS[o]}
                   </option>
                 ))}
               </select>
@@ -310,7 +332,7 @@ export const DecisionAdvisorPage: React.FC = () => {
               >
                 {DECISION_CREATIVES.map((o) => (
                   <option key={o} value={o}>
-                    {o}
+                    {ADVISOR_CREATIVE_LABELS[o]}
                   </option>
                 ))}
               </select>
