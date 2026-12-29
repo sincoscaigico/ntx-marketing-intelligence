@@ -21,8 +21,8 @@ Mọi tệp nhật ký dưới đây là đầu ra nguyên văn từ lệnh ch�
 | `evidence/01_offline_backend_frontend_10_tests_log.txt` | Kết quả **10/10 PASS** (`EXIT=0`) từ `test_blite_offline.py` | Ngoại tuyến, nhánh `pre-submission` (29/12/2026) |
 | `evidence/02_crm_crud_offline_2_tests_log.txt` | Kết quả **2/2 PASS** (`EXIT=0`) từ `verify_crm_crud_offline.mjs` | Ngoại tuyến, nhánh `pre-submission` (29/12/2026) |
 | `evidence/03_system_and_tests.txt` | Kiểm toán RBAC (4 vai trò / 27 mã quyền) & kết quả 4 bộ test Frontend (`7/7` auth, `6/6` contracts, `6/6` `ac02-ml`, `35/35` quản trị RBAC mô phỏng, `tsc`, `vite build`) | Ngoại tuyến (24/12/2026; bản chạy lại xem `docs/evidence/01_frontend_build_and_tests.txt`) |
-| `evidence/04_api_wo6_40_e2e_log.txt` | Kết quả **40/40 PASS** (`EXIT=0`) từ `verify_e2e_api_wo6.py` | FastAPI + CSDL cô lập nhánh `pre-submission` (29/12/2026) |
-| `evidence/05_api_crm_rbac_14_e2e_log.txt` | Kết quả **14/14 PASS** (`EXIT=0`) từ `verify_e2e_new_features.py` | FastAPI + CSDL cô lập nhánh `pre-submission` (29/12/2026) |
+| `evidence/04_api_wo6_40_e2e_log.txt` | Kết quả **40/40 PASS** (`EXIT=0`) từ `verify_e2e_api_wo6.py` | FastAPI + SQLite cô lập (cùng lược đồ 33 bảng Alembic 0001–0005 của PostgreSQL 16), nhánh `pre-submission` (29/12/2026) |
+| `evidence/05_api_crm_rbac_14_e2e_log.txt` | Kết quả **14/14 PASS** (`EXIT=0`) từ `verify_e2e_new_features.py` | FastAPI + SQLite cô lập (cùng lược đồ 33 bảng Alembic 0001–0005 của PostgreSQL 16), nhánh `pre-submission` (29/12/2026) |
 | `evidence/06_chromium_ui_full_e2e_log.txt` | **EXIT=1** (`UI-01`, `UI-02` PASS; dừng ở bước đăng nhập `UI-03` trên Chromium tự động; không đưa vào Bảng 15 báo cáo) | Chromium + Vite `localhost:5174` + FastAPI cô lập (29/12/2026) |
 
 *(Nhật ký chạy lại bổ sung cho frontend build, `pytest` và phân loại tệp kiểm thử được lưu tại [`docs/evidence/`](../../docs/evidence/).)*
