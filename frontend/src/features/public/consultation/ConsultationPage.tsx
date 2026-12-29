@@ -446,71 +446,66 @@ export const ConsultationPage: React.FC = () => {
                 <span className="mono">NTX WORKSPACE · DỰ BÁO & KỊCH BẢN</span>
               </div>
 
-              <h2 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#ffffff", marginBottom: "8px" }}>
+              <h2 className="ntx-preview-title">
                 Quy trình chuẩn bị phiên tư vấn 1:1
               </h2>
-              <p style={{ fontSize: "0.86rem", color: "#cbd5e1", lineHeight: 1.6, marginBottom: "16px" }}>
+              <p className="ntx-preview-copy">
                 Ngay khi tiếp nhận yêu cầu, hệ thống phân loại bài toán theo nhóm năng lực để chuyên gia phân tích và trưởng nhóm tư vấn chuẩn bị sẵn khung đối chiếu:
               </p>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "16px" }}>
-                <div style={{ background: "rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px" }}>
-                  <div style={{ fontSize: "0.7rem", color: "#94a3b8" }}>Chuỗi phân tích mẫu</div>
-                  <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 800, color: "#fbbf24" }}>
+              <div className="ntx-preview-stats">
+                <div className="ntx-preview-stat-tile">
+                  <div className="ntx-mockup-kpi-label">Chuỗi phân tích mẫu</div>
+                  <div className="mono ntx-preview-stat-amber">
                     52 tuần · 36 cấu hình
                   </div>
                 </div>
-                <div style={{ background: "rgba(255,255,255,0.06)", borderRadius: "10px", padding: "12px" }}>
-                  <div style={{ fontSize: "0.7rem", color: "#94a3b8" }}>Dịch vụ đang chọn</div>
-                  <div className="mono" style={{ fontSize: "1.1rem", fontWeight: 800, color: "#34d399" }}>
+                <div className="ntx-preview-stat-tile">
+                  <div className="ntx-mockup-kpi-label">Dịch vụ đang chọn</div>
+                  <div className="mono ntx-preview-stat-teal">
                     {selectedServiceObjects.length} giải pháp
                   </div>
                 </div>
               </div>
 
               <svg viewBox="0 0 320 82" width="100%" height="82" fill="none" aria-hidden="true">
-                <rect x="0" y="0" width="320" height="82" rx="10" fill="rgba(15,23,42,0.55)" />
+                <rect x="0" y="0" width="320" height="82" rx="10" fill="rgba(10, 22, 40, 0.55)" />
                 <polyline
                   points="18,62 68,54 118,46 168,36 218,22 268,18 302,12"
-                  stroke="#fbbf24"
+                  stroke="var(--chart-series-amber-light)"
                   strokeWidth="2.6"
                   strokeLinecap="round"
                 />
                 <polyline
                   points="18,68 68,62 118,58 168,50 218,44 268,40 302,38"
-                  stroke="#38bdf8"
+                  stroke="var(--chart-series-sky)"
                   strokeWidth="2"
                   strokeDasharray="4 4"
                   strokeLinecap="round"
                 />
-                <circle cx="218" cy="22" r="4" fill="#34d399" />
-                <circle cx="302" cy="12" r="4.5" fill="#fbbf24" />
+                <circle cx="218" cy="22" r="4" fill="var(--chart-series-teal)" />
+                <circle cx="302" cy="12" r="4.5" fill="var(--chart-series-amber-light)" />
               </svg>
 
               {selectedServiceObjects.length > 0 && (
-                <div style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid rgba(255,255,255,0.12)" }}>
-                  <div style={{ fontSize: "0.76rem", fontWeight: 700, color: "#fde68a", marginBottom: "8px" }}>
+                <div className="ntx-preview-selected">
+                  <div className="ntx-preview-selected-label">
                     Giải pháp bạn đã đánh dấu:
                   </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                  <div className="ntx-preview-selected-chips">
                     {selectedServiceObjects.map((srv) => (
                       <button
                         key={srv.code}
                         type="button"
                         onClick={() => toggleServiceCode(srv.code)}
                         disabled={isSubmitting}
-                        style={{
-                          padding: "4px 10px",
-                          borderRadius: "999px",
-                          border: "1px solid rgba(251,191,36,0.45)",
-                          background: "rgba(245,158,11,0.18)",
-                          color: "#ffffff",
-                          fontSize: "0.76rem",
-                          fontWeight: 600,
-                        }}
+                        className="ntx-preview-chip"
                         aria-label={`Bỏ chọn dịch vụ ${srv.name}`}
                       >
-                        {srv.name} ✕
+                        <span>{srv.name}</span>
+                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M4 4l8 8M12 4l-8 8" strokeLinecap="round" />
+                        </svg>
                       </button>
                     ))}
                   </div>
@@ -518,28 +513,28 @@ export const ConsultationPage: React.FC = () => {
               )}
             </div>
 
-            <div className="card" style={{ borderRadius: "16px" }}>
-              <h3 style={{ fontSize: "1.02rem", fontWeight: 700, color: "#0b192c", marginBottom: "12px" }}>
+            <div className="card ntx-promise-card">
+              <h3 className="ntx-promise-title">
                 Cam kết làm việc của NTX
               </h3>
-              <ul className="stack-sm" style={{ listStyle: "none", fontSize: "0.88rem", color: "#334155" }}>
-                <li style={{ display: "flex", gap: "10px" }}>
-                  <span style={{ color: "#d98a1c", fontWeight: 800 }}>01.</span>
+              <ul className="stack-sm ntx-promise-list">
+                <li>
+                  <span className="ntx-promise-num">01.</span>
                   <span>Phân tích đúng trọng tâm hiệu quả đầu tư, không chào gói dịch vụ dàn trải.</span>
                 </li>
-                <li style={{ display: "flex", gap: "10px" }}>
-                  <span style={{ color: "#d98a1c", fontWeight: 800 }}>02.</span>
+                <li>
+                  <span className="ntx-promise-num">02.</span>
                   <span>Minh bạch giả định dự báo, điểm hòa vốn và phạm vi dữ liệu áp dụng.</span>
                 </li>
-                <li style={{ display: "flex", gap: "10px" }}>
-                  <span style={{ color: "#d98a1c", fontWeight: 800 }}>03.</span>
+                <li>
+                  <span className="ntx-promise-num">03.</span>
                   <span>Bảo mật nghiêm ngặt thông tin doanh nghiệp theo phân quyền nội bộ.</span>
                 </li>
               </ul>
 
-              <div style={{ marginTop: "16px", paddingTop: "14px", borderTop: "1px solid #e2e8f0", fontSize: "0.84rem" }}>
-                <span style={{ color: "#64748b" }}>Cần gửi câu hỏi hợp tác chung? </span>
-                <Link to="/contact" style={{ fontWeight: 700, color: "#b87112" }}>
+              <div className="ntx-promise-footer">
+                <span>Cần gửi câu hỏi hợp tác chung? </span>
+                <Link to="/contact" className="ntx-promise-link">
                   Mở biểu mẫu liên hệ nhanh →
                 </Link>
               </div>

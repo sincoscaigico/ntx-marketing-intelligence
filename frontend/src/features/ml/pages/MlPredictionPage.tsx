@@ -82,19 +82,25 @@ const ML_PRESETS: readonly MlPreset[] = [
 ];
 
 const FUNNEL_LABELS: Readonly<Record<CampaignFunnelStage, string>> = {
-  TOFU: "TOFU (Đầu phễu)",
-  MOFU: "MOFU (Giữa phễu)",
-  BOFU: "BOFU (Cuối phễu)",
+  TOFU: "Đầu phễu · Nhận diện",
+  MOFU: "Giữa phễu · Cân nhắc",
+  BOFU: "Cuối phễu · Chốt đơn",
 };
 
 const RETARGETING_LABELS: Readonly<Record<CampaignRetargetingType, string>> = {
-  Standard: "Tiêu chuẩn",
-  Dynamic: "Động (Dynamic)",
+  Standard: "Mẫu cố định (Chuẩn)",
+  Dynamic: "Động (SP vừa xem)",
+};
+
+const AUDIENCE_LABELS: Readonly<Record<CampaignAudienceType, string>> = {
+  Custom: "Khách quen (Custom)",
+  "Lookalike_1%": "Tương tự 1% (Gần)",
+  "Lookalike_5%": "Mở rộng 5% (Rộng)",
 };
 
 const CREATIVE_LABELS: Readonly<Record<CampaignCreativeType, string>> = {
-  Low: "Cơ bản",
-  High: "Cá nhân hóa cao",
+  Low: "Nội dung chung (Thấp)",
+  High: "Nội dung riêng (Cao)",
 };
 
 export const MlPredictionPage: React.FC = () => {
@@ -357,7 +363,7 @@ export const MlPredictionPage: React.FC = () => {
               >
                 {CANONICAL_AUDIENCE_TYPES.map((v) => (
                   <option key={v} value={v}>
-                    {v}
+                    {AUDIENCE_LABELS[v] ?? v}
                   </option>
                 ))}
               </select>

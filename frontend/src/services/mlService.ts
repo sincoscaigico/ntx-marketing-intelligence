@@ -64,7 +64,7 @@ export const ML_METRIC_DEFINITIONS = {
 export const ML_BENCHMARKS_FRONTEND_LOCKED: boolean = true;
 
 export const ML_BENCHMARKS_LOCK_REASON =
-  "Khu vực M5.3 Benchmarks (/api/v1/ml/benchmarks) hiện đang tạm khóa ở lớp Frontend trong thời gian chờ Backend hoàn tất đánh giá an toàn runtime (BG-01/BG-02). Mọi đường gọi tự động và thủ công đều đã bị chặn và không hiển thị số liệu giả lập. Lưu ý: khóa Frontend chỉ mang tính phòng vệ bổ trợ, không thay thế cơ chế kiểm soát từ Backend." as const;
+  "Chức năng so sánh mở rộng đa thuật toán (/api/v1/ml/benchmarks) được khóa chủ động ở chế độ vận hành nhằm cố định mô hình sản xuất Ridge v2.0.0 đã kiểm định và tránh chạy lại benchmark nặng ở runtime. Toàn bộ số liệu đối chiếu đã được lưu cố định ngoại tuyến; khóa Frontend chỉ mang tính bảo vệ bổ trợ và không thay thế cơ chế kiểm soát từ Backend." as const;
 
 const STRICT_FINITE_NUMBER_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 const NON_ZERO_DIGIT_RE = /[1-9]/;

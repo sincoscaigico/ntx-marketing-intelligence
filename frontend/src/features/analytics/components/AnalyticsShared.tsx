@@ -266,10 +266,10 @@ export const AnalyticsTimelineChart: React.FC<{
             <strong>{formatDateShort(activeRow.date)}</strong>
           </span>
           <span>
-            Doanh thu: <strong style={{ color: "#1d4ed8" }}>{formatUsd(activeRow.derived_revenue)}</strong>
+            Doanh thu: <strong className="ntx-readout-rev">{formatUsd(activeRow.derived_revenue)}</strong>
           </span>
           <span>
-            Chi tiêu: <strong style={{ color: "#b45309" }}>{formatUsd(activeRow.spend)}</strong>
+            Chi tiêu: <strong className="ntx-readout-spend">{formatUsd(activeRow.spend)}</strong>
           </span>
           <span>
             ROAS: <strong>{activeRow.blended_roas !== null ? formatRoas(activeRow.blended_roas) : "N/A"}</strong>
@@ -290,12 +290,12 @@ export const AnalyticsTimelineChart: React.FC<{
         >
           <defs>
             <linearGradient id={revGradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1d4ed8" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0.01" />
             </linearGradient>
             <linearGradient id={spendGradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#d97706" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#d97706" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="var(--chart-series-amber)" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="var(--chart-series-amber)" stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
@@ -309,8 +309,8 @@ export const AnalyticsTimelineChart: React.FC<{
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  stroke="#cbd5e1"
-                  strokeOpacity={ratio === 0 ? 0.9 : 0.5}
+                  stroke="var(--chart-grid-line)"
+                  strokeOpacity={ratio === 0 ? 1 : 0.7}
                   strokeDasharray={ratio === 0 ? undefined : "3 3"}
                 />
                 <text
@@ -318,7 +318,7 @@ export const AnalyticsTimelineChart: React.FC<{
                   y={y + 3.5}
                   textAnchor="end"
                   fontSize="10"
-                  fill="#64748b"
+                  fill="var(--chart-axis-text)"
                 >
                   {val >= 1000 ? `$${(val / 1000).toFixed(1)}k` : `$${Math.round(val)}`}
                 </text>
@@ -333,7 +333,7 @@ export const AnalyticsTimelineChart: React.FC<{
               <path
                 d={revLinePath}
                 fill="none"
-                stroke="#1d4ed8"
+                stroke="var(--color-primary)"
                 strokeWidth="2.2"
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -341,7 +341,7 @@ export const AnalyticsTimelineChart: React.FC<{
               <path
                 d={spendLinePath}
                 fill="none"
-                stroke="#d97706"
+                stroke="var(--chart-series-amber)"
                 strokeWidth="2"
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -355,7 +355,8 @@ export const AnalyticsTimelineChart: React.FC<{
               y1={padTop}
               x2={xFor(hoveredIdx)}
               y2={padTop + plotH}
-              stroke="#94a3b8"
+              stroke="var(--chart-axis-text)"
+              strokeOpacity="0.5"
               strokeWidth="1"
               strokeDasharray="3 3"
             />
@@ -371,16 +372,16 @@ export const AnalyticsTimelineChart: React.FC<{
                   cx={cx}
                   cy={yFor(r.derived_revenue)}
                   r={isHovered ? 5 : 2.5}
-                  fill="#1d4ed8"
-                  stroke={isHovered ? "#ffffff" : "none"}
+                  fill="var(--color-primary)"
+                  stroke={isHovered ? "var(--color-surface)" : "none"}
                   strokeWidth={isHovered ? 2 : 0}
                 />
                 <circle
                   cx={cx}
                   cy={yFor(r.spend)}
                   r={isHovered ? 5 : 2.5}
-                  fill="#d97706"
-                  stroke={isHovered ? "#ffffff" : "none"}
+                  fill="var(--chart-series-amber)"
+                  stroke={isHovered ? "var(--color-surface)" : "none"}
                   strokeWidth={isHovered ? 2 : 0}
                 />
                 <rect
@@ -389,7 +390,7 @@ export const AnalyticsTimelineChart: React.FC<{
                   width={Math.max(8, bandW)}
                   height={plotH}
                   fill="transparent"
-                  style={{ cursor: "crosshair" }}
+                  className="mip-an-svg-hitarea"
                   onMouseEnter={() => setHoveredIdx(i)}
                 >
                   <title>{`${formatDateShort(r.date)} · Doanh thu: ${formatUsd(r.derived_revenue)} · Chi tiêu: ${formatUsd(r.spend)}`}</title>
@@ -405,7 +406,7 @@ export const AnalyticsTimelineChart: React.FC<{
               y={height - 10}
               textAnchor={pos === 0 ? "start" : pos === xTickIndices.length - 1 ? "end" : "middle"}
               fontSize="10"
-              fill="#64748b"
+              fill="var(--chart-axis-text)"
             >
               {formatDateShort(rows[idx].date)}
             </text>

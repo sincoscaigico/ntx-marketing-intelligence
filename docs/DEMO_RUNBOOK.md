@@ -74,7 +74,7 @@ Hệ thống sử dụng phân quyền phẳng gồm `4` vai trò nội bộ (`2
 | `GUEST` | Website công khai (`/`), danh mục dịch vụ, dự án, biểu mẫu liên hệ chung & tư vấn B2B (`/lien-he`). |
 | `SALES_STAFF` | CRM (chỉ xem/sửa hồ sơ được phân công; danh bạ dùng chung che thông tin 2 tầng). Bị chặn khỏi Analytics/ML (`403`). |
 | `SALES_MANAGER` | Toàn bộ CRM (tạo/sửa/phân công Doanh nghiệp, Liên hệ, Lead 8 bước, chấm điểm ưu tiên & cảnh báo SLA) + đọc Analytics/ML/DSS + Nhật ký CRM. |
-| `MARKETING_ANALYST` | Phân tích chiến dịch (KPI, EDA, phễu ẩn danh, tab mở rộng KAG), nhập CSV, Dự báo & Giải thích (ML/XAI), Hỗ trợ ra quyết định (What-If/Advisor). Bị chặn khỏi PII của CRM (`403`). |
+| `MARKETING_ANALYST` | Phân tích chiến dịch (KPI, EDA, phễu ẩn danh), nhập CSV, Dự báo & Giải thích (ML/XAI), Hỗ trợ ra quyết định (What-If/Advisor). Bị chặn khỏi PII của CRM (`403`). |
 | `ADMIN` | Giám sát toàn hệ thống, nhật ký kiểm toán toàn cục và mô phỏng quản trị IAM/RBAC trên giao diện. |
 
 *(Tài khoản demo được khởi tạo tường minh qua CLI seed trong môi trường cục bộ; không lưu mật khẩu cố định trong tài liệu.)*
@@ -86,8 +86,7 @@ Hệ thống sử dụng phân quyền phẳng gồm `4` vai trò nội bộ (`2
 Đăng nhập bằng tài khoản **`MARKETING_ANALYST`** (hoặc **`SALES_MANAGER`**) tại `http://localhost:5173/internal/login`:
 
 1. **Bước 1 — Phân tích chiến dịch (`/internal/analytics`):**
-   - Trình bày 6 thẻ KPI toàn danh mục (`1.872` quan sát, `36` cấu hình × `52` tuần, ROAS gộp `2,42x`, `2.237` chuyển đổi, chi tiêu quan sát `$433.804,48`) và xu hướng theo `Creative`, `Retargeting`, `Funnel`.
-   - *(Mở rộng tùy chọn)* Chuyển sang tab **Đối chứng Facebook Ads (KAG)** để xem phễu có `Impressions`/`Clicks` và công cụ gợi ý 3 phân khúc thử nghiệm (nêu rõ `Spent` là chi tiêu thực tế sau chạy, tương quan `r = 0,993` với `Clicks`).
+   - Trình bày 6 thẻ KPI toàn danh mục (`1.872` quan sát, `36` cấu hình × `52` tuần, ROAS gộp `2,42x`, `2.237` chuyển đổi, chi tiêu quan sát `$433.804,48`), biểu đồ xu hướng 52 tuần, phân tách theo `Creative`, `Retargeting`, `Funnel` và phễu chuyển đổi ẩn danh (0% PII).
 2. **Bước 2 — Dự báo hiệu suất một cấu hình (`/internal/ml/predictions`):**
    - Chọn chế độ **Ước lượng cấu hình (`Config Estimation`)**, chọn cấu hình (ví dụ `MOFU / Dynamic / Custom / Creative High`, ngân sách `$300/tuần`) và bấm **Chạy dự báo**.
    - Chỉ ra dự báo điểm `Conversions` và `ROAS` của **Ridge `v2.0.0`** và xác nhận khoảng dự đoán Split Conformal đang tắt chủ động ở runtime do hụt độ phủ nhóm `Dynamic`.
@@ -122,7 +121,7 @@ npm run build                                 # Kiểm tra tsc & Vite production
 .\.venv\Scripts\python.exe tests/run_b3a_offline.py
 .\.venv\Scripts\python.exe tests/run_b3a3_offline.py
 
-# Bộ kiểm thử xác minh tổng hợp (KAG, Lead Scoring/SLA, What-If, Advisor, SHA-256 CSV + 6 kiểm tra FE)
+# Bộ kiểm thử xác minh tổng hợp (Lead Scoring/SLA, What-If, Advisor, SHA-256 CSV & dịch vụ phân tích phía máy chủ)
 .\.venv\Scripts\python.exe tests/verification/test_blite_offline.py
 node tests/verification/verify_crm_crud_offline.mjs
 

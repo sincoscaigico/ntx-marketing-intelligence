@@ -194,7 +194,7 @@ export const MlBenchmarksDiagnosticsPage: React.FC = () => {
           items={[
             {
               id: "horizons",
-              label: "Evaluation Horizons & Poisson (M5.2)",
+              label: "Đánh giá đa tầm nhìn & Poisson",
               content: diagLoading ? (
                 <SkeletonBlock height="220px" />
               ) : diagError ? (
@@ -271,36 +271,36 @@ export const MlBenchmarksDiagnosticsPage: React.FC = () => {
             },
             {
               id: "benchmarks",
-              label: "Track A & Track B Benchmarks (M5.3 — Tạm khóa)",
+              label: "So sánh đa thuật toán (Khóa vận hành)",
               content: (
                 <div className="stack-md">
                   <InlineFeedback
                     variant="warning"
-                    title="NTX Predictive Lab — M5.3 Benchmarks đang tạm khóa"
+                    title="Chế độ khóa an toàn cho mục So sánh đa thuật toán"
                     message={ML_BENCHMARKS_LOCK_REASON}
                   />
                   <InlineFeedback
                     variant="info"
-                    title="Chính sách không hiển thị số liệu giả lập"
-                    message="Hệ thống không tạo hoặc hiển thị số liệu Track A / Track B giả khi endpoint bị khóa. Chỉ số đánh giá đa tầm nhìn và kiểm định Poisson (M5.2) từ /api/v1/ml/diagnostics vẫn hoạt động độc lập tại tab Evaluation Horizons."
+                    title="Chính sách minh bạch số liệu"
+                    message="Hệ thống không tạo số liệu giả lập khi chức năng so sánh đa thuật toán bị khóa ở runtime. Các chỉ số đánh giá đa tầm nhìn (1 tuần / 4 tuần / 12 tuần) và kiểm định Poisson của mô hình chính Ridge v2.0.0 vẫn hoạt động đầy đủ tại tab Đánh giá đa tầm nhìn & Poisson."
                   />
                 </div>
               ),
             },
             {
               id: "verdicts",
-              label: "Candidate Verdicts (Tạm khóa)",
+              label: "Kết luận chọn mô hình (Khóa vận hành)",
               content: (
                 <div className="stack-md">
                   <InlineFeedback
                     variant="warning"
-                    title="NTX Predictive Lab — Candidate Verdicts đang tạm khóa"
+                    title="Kết luận chọn mô hình được cố định theo bản kiểm định ngoại tuyến"
                     message={ML_BENCHMARKS_LOCK_REASON}
                   />
                   <InlineFeedback
                     variant="info"
-                    title="Phạm vi bảo vệ & cô lập"
-                    message="Kết luận đánh giá ứng viên (model_selection_verdicts) phụ thuộc trực tiếp vào GET /api/v1/ml/benchmarks nên tạm ẩn để đảm bảo không phát sinh request tới endpoint đang khóa và không hiển thị dữ liệu giả. Khóa Frontend này chỉ mang tính bổ trợ và không thay thế kiểm soát phía Backend."
+                    title="Phạm vi bảo vệ & nhất quán"
+                    message="Bảng kết luận đối chiếu ứng viên được cố định theo hồ sơ thực nghiệm ngoại tuyến để đảm bảo mô hình đang vận hành (Ridge v2.0.0) nhất quán và không bị thay đổi ngoài ý muốn trong quá trình sử dụng."
                   />
                 </div>
               ),

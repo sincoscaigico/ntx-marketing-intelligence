@@ -181,6 +181,28 @@ const COMPARE_TEMPLATES: readonly {
   },
 ];
 
+const FUNNEL_VI: Readonly<Record<DecisionFunnel, string>> = {
+  TOFU: "Đầu phễu · Nhận diện",
+  MOFU: "Giữa phễu · Cân nhắc",
+  BOFU: "Cuối phễu · Chốt đơn",
+};
+
+const RETARGETING_VI: Readonly<Record<DecisionRetargeting, string>> = {
+  Standard: "Mẫu cố định (Chuẩn)",
+  Dynamic: "Động (SP vừa xem)",
+};
+
+const AUDIENCE_VI: Readonly<Record<DecisionAudience, string>> = {
+  Custom: "Khách quen (Custom)",
+  "Lookalike_1%": "Tương tự 1% (Gần)",
+  "Lookalike_5%": "Mở rộng 5% (Rộng)",
+};
+
+const CREATIVE_VI: Readonly<Record<DecisionCreative, string>> = {
+  Low: "Nội dung chung (Thấp)",
+  High: "Nội dung riêng (Cao)",
+};
+
 export const ScenarioComparePage: React.FC = () => {
   const { user } = useAuth();
   const caps = useMemo(() => getDecisionSupportCapabilities(user), [user]);
@@ -533,7 +555,7 @@ export const ScenarioComparePage: React.FC = () => {
                   >
                     {DECISION_FUNNELS.map((o) => (
                       <option key={o} value={o}>
-                        {o}
+                        {FUNNEL_VI[o] ?? o}
                       </option>
                     ))}
                   </select>
@@ -552,7 +574,7 @@ export const ScenarioComparePage: React.FC = () => {
                   >
                     {DECISION_RETARGETING.map((o) => (
                       <option key={o} value={o}>
-                        {o}
+                        {RETARGETING_VI[o] ?? o}
                       </option>
                     ))}
                   </select>
@@ -571,7 +593,7 @@ export const ScenarioComparePage: React.FC = () => {
                   >
                     {DECISION_AUDIENCES.map((o) => (
                       <option key={o} value={o}>
-                        {o}
+                        {AUDIENCE_VI[o] ?? o}
                       </option>
                     ))}
                   </select>
@@ -590,7 +612,7 @@ export const ScenarioComparePage: React.FC = () => {
                   >
                     {DECISION_CREATIVES.map((o) => (
                       <option key={o} value={o}>
-                        {o}
+                        {CREATIVE_VI[o] ?? o}
                       </option>
                     ))}
                   </select>

@@ -29,7 +29,7 @@ marketing-intelligence-platform/
    - Quản lý `Lead` theo quy trình bán hàng 8 bước, chấm điểm ưu tiên (`0–100`) và cảnh báo quá hạn chăm sóc (`SLA`).
    - Ghi nhận tương tác, lịch chăm sóc (`Follow-ups`), lịch hẹn (`Appointments`), phân công phụ trách và xử lý liên hệ chung.
 3. **Phân tích chiến dịch & Dự báo ML/XAI (`MARKETING_ANALYST`, `SALES_MANAGER`, `ADMIN`):**
-   - Phân tích KPI, EDA đa chiều trên 36 cấu hình × 52 tuần (`1.872` quan sát, tách biệt hoàn toàn PII) và phễu chuyển đổi ẩn danh; tích hợp tab mở rộng đối chứng Facebook Ads (KAG).
+   - Phân tích KPI, EDA đa chiều trên 36 cấu hình × 52 tuần (`1.872` quan sát, tách biệt hoàn toàn PII) và phễu chuyển đổi ẩn danh.
    - Nhập và chuẩn hóa bộ dữ liệu CSV kèm theo dõi nguồn gốc (`lineage`).
    - Dự báo `Conversions` & `ROAS` bằng hồi quy **Ridge `v2.0.0`** (2 chế độ `Config Estimation` và `Forecast t+1`), giải thích bằng quy gán hệ số tuyến tính và **Permutation Importance** (tắt khoảng Split Conformal ở runtime).
 4. **Hỗ trợ ra quyết định (`What-If & Advisor`):**
@@ -48,7 +48,12 @@ marketing-intelligence-platform/
 
 ### Chạy Backend (FastAPI)
 ```powershell
-# Tạo biến môi trường từ tệp mẫu (.env.example / .env.docker.example)
+# Khởi tạo nhanh CSDL demo cô lập (xem thêm chi tiết Docker/PostgreSQL ở docs/DEMO_RUNBOOK.md)
+$env:DATABASE_URL="sqlite:///./backend/local_demo.db"
+$env:MIP_JWT_SECRET_KEY="demo-local-session-secret-change-in-production-32chars"
+$env:MIP_APP_ENV="development"
+$env:MIP_REQUIRE_POSTGRESQL="0"
+.\.venv\Scripts\python.exe backend/scripts/prepare_demo_database.py --database backend/local_demo.db
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 - Health check: `http://127.0.0.1:8000/health`
@@ -80,6 +85,7 @@ npm run build
 Toàn bộ tài liệu dự án được tổ chức gọn tại thư mục [`docs/`](docs/README.md):
 
 - **Hướng dẫn trình diễn hệ thống:** [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md)
+- **Hệ thống thiết kế giao diện (Design System):** [DESIGN.md](DESIGN.md)
 - **Kiến trúc & Thiết kế:** [docs/architecture/](docs/README.md#1-kiến-trúc--thiết-kế-docsarchitecture)
 - **Phân tích, ML & Hỗ trợ quyết định:** [docs/analytics_ml/](docs/README.md#2-dữ-liệu-ml--hỗ-trợ-quyết-định-docsanalytics_ml)
 - **CRM, RBAC & Giao diện:** [docs/product_crm/](docs/README.md#3-crm-phân-quyền--không-gian-làm-việc-docsproduct_crm)

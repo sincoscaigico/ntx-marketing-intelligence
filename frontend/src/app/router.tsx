@@ -13,9 +13,9 @@ import { MlWorkspaceShell } from "../features/ml/components/MlShared";
 import { InternalLayout } from "../layouts/InternalLayout";
 import { PublicLayout } from "../layouts/PublicLayout";
 import { CAPABILITY_PERMISSIONS } from "../services/permissions";
+import HomePage from "../features/public/home/HomePage";
 
 // Module-scope lazy imports (React 18 + React Router DOM v6 compatible route splitting)
-const HomePage = lazy(() => import("../features/public/home/HomePage"));
 const AboutPage = lazy(() => import("../features/public/about/AboutPage"));
 const ServicesPage = lazy(() => import("../features/public/services/ServicesPage"));
 const ServiceDetailPage = lazy(() => import("../features/public/services/ServiceDetailPage"));
@@ -74,12 +74,15 @@ const AdminRolesPermissionsPage = lazy(
 const AdminAuditLogsPage = lazy(() => import("../features/admin/pages/AdminAuditLogsPage"));
 const NotFoundPage = lazy(() => import("../features/NotFoundPage"));
 
-function withRouteSuspense(element: React.ReactNode): React.ReactNode {
+function withRouteSuspense(
+  element: React.ReactNode,
+  surface: "public" | "internal" = "public"
+): React.ReactNode {
   return (
     <RouteErrorBoundary>
       <Suspense
         fallback={
-          <div className="public-container">
+          <div className={surface === "internal" ? "internal-route-loading" : "public-container"}>
             <LoadingState title="Đang tải trang..." />
           </div>
         }
@@ -88,6 +91,10 @@ function withRouteSuspense(element: React.ReactNode): React.ReactNode {
       </Suspense>
     </RouteErrorBoundary>
   );
+}
+
+function withInternalRouteSuspense(element: React.ReactNode): React.ReactNode {
+  return withRouteSuspense(element, "internal");
 }
 
 /**
@@ -130,7 +137,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/internal/dashboard" replace /> },
           {
             path: "dashboard",
-            element: withRouteSuspense(
+            element: withInternalRouteSuspense(
               <ModulePermissionGuard moduleKey="dashboard">
                 <DashboardPage />
               </ModulePermissionGuard>
@@ -146,11 +153,11 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: withRouteSuspense(<CrmPage />),
+                element: withInternalRouteSuspense(<CrmPage />),
               },
               {
                 path: "accounts",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="crm"
                     requiredPermissions={[
@@ -165,7 +172,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "accounts/:accountId",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="crm"
                     requiredPermissions={[
@@ -179,7 +186,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "contacts",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="crm"
                     requiredPermissions={[
@@ -193,7 +200,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "leads",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="crm"
                     requiredPermissions={[
@@ -207,7 +214,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "leads/:leadId",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="crm"
                     requiredPermissions={[
@@ -221,7 +228,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "follow-ups",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="crm"
                     requiredPermissions={[
@@ -235,7 +242,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "appointments",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="crm"
                     requiredPermissions={[
@@ -249,7 +256,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "consultations",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="crm"
                     requiredPermissions={[
@@ -263,7 +270,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "inquiries",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="crm"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.crmLeadReadAll]}
@@ -284,7 +291,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="analytics"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.analyticsCampaignRead]}
@@ -295,7 +302,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "campaigns",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="analytics"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.analyticsCampaignRead]}
@@ -306,7 +313,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "lead-funnel",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="analytics"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.analyticsFunnelAnonymousRead]}
@@ -317,7 +324,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "datasets",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="analytics"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.analyticsCampaignRead]}
@@ -338,7 +345,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="ml"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.mlModelExecute]}
@@ -349,7 +356,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "benchmarks",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="ml"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.mlModelExecute]}
@@ -360,7 +367,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "explainability",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="ml"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.mlModelExecute]}
@@ -371,7 +378,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "predictions",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="ml"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.mlModelExecute]}
@@ -392,7 +399,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="decision-support"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.mlModelExecute]}
@@ -403,7 +410,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "what-if",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="decision-support"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.mlModelExecute]}
@@ -414,7 +421,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "compare",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="decision-support"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.mlModelExecute]}
@@ -425,7 +432,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "evaluate",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="decision-support"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.mlModelExecute]}
@@ -436,7 +443,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "explain",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="decision-support"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.mlModelExecute]}
@@ -457,7 +464,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard moduleKey="admin">
                     <AdminPage />
                   </ModulePermissionGuard>
@@ -465,7 +472,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "users",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="admin"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.adminUserManage]}
@@ -476,7 +483,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "employees",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="admin"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.adminEmployeeRead]}
@@ -487,7 +494,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "roles-permissions",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="admin"
                     requiredPermissions={[CAPABILITY_PERMISSIONS.adminRoleRead]}
@@ -498,7 +505,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "audit-logs",
-                element: withRouteSuspense(
+                element: withInternalRouteSuspense(
                   <ModulePermissionGuard
                     moduleKey="admin"
                     requiredPermissions={[

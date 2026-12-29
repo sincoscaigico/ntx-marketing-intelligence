@@ -37,7 +37,6 @@ import {
   AnalyticsTimelineChart,
   type AnalyticsErrorInfo,
 } from "./components/AnalyticsShared";
-import { KagBenchmarkPanel } from "./components/KagBenchmarkPanel";
 
 function mapApiError(err: unknown, fallback: string): AnalyticsErrorInfo {
   if (err instanceof ApiClientError) {
@@ -83,7 +82,6 @@ export const AnalyticsPage: React.FC = () => {
   const [appliedEndDate, setAppliedEndDate] = useState("");
   const [dateValidationError, setDateValidationError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
-  const [datasetView, setDatasetView] = useState<"primary" | "kag">("primary");
 
   const [activeDimension, setActiveDimension] = useState<AnalyticsDimensionKey>("funnel");
   const [dimensionRows, setDimensionRows] = useState<readonly DimensionRow[]>([]);
@@ -413,44 +411,15 @@ export const AnalyticsPage: React.FC = () => {
           ) : undefined
         }
         actions={
-          <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-            <div style={{ display: "inline-flex", gap: "4px" }} role="tablist" aria-label="Chọn bộ dữ liệu phân tích">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={datasetView === "primary"}
-                className={`btn btn-sm ${datasetView === "primary" ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setDatasetView("primary")}
-              >
-                Coffee Shop (36×52)
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={datasetView === "kag"}
-                className={`btn btn-sm ${datasetView === "kag" ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setDatasetView("kag")}
-              >
-                Đối chứng Facebook Ads (KAG)
-              </button>
-            </div>
-            {datasetView === "primary" && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setReloadNonce((n) => n + 1)}
-              >
-                Làm mới
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setReloadNonce((n) => n + 1)}
+          >
+            Làm mới
+          </button>
         }
       />
-
-      {datasetView === "kag" ? (
-        <KagBenchmarkPanel />
-      ) : (
-        <>
 
       {/* Section 1: Unified 6-Metric Stripe KPI Strip */}
       <section className="stack-xs" aria-label="Tổng quan chỉ số chiến dịch">
@@ -688,8 +657,6 @@ export const AnalyticsPage: React.FC = () => {
           </div>
         )}
       </section>
-        </>
-      )}
     </div>
   );
 };

@@ -106,7 +106,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 aria-label="Đóng thông báo"
                 onClick={() => dismissToast(toast.id)}
               >
-                ✕
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+                </svg>
               </button>
             </div>
           );

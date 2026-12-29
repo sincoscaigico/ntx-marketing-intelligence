@@ -1,16 +1,16 @@
 /*
  * NTX Design Tokens — Enterprise Data Intelligence (From Data to Decisions)
- * Palette (Option 1 — Calm Enterprise SaaS & Editorial B2B):
- * - Primary Cobalt (#1D4ED8 / #1E3A8A) + Signal Teal Accent (#0F766E)
- * - Slate surfaces (#0F172A / #F8FAFC / #FFFFFF) with WCAG AA (>= 4.5:1) contrast
- * - Be Vietnam Pro (Vietnamese-ready geometric sans) + JetBrains Mono (tabular data)
+ * Unified Dual-Surface System:
+ * - Public Website (Persuade): Warm Alabaster/Ivory, Obsidian Navy & Burnished Amber
+ * - Internal Platform (Operate): Calm Slate Canvas, Crisp White Surfaces, Precision Cobalt & Signal Teal
+ * - Typography: Inter (unified UI & headings) + JetBrains Mono (tabular data & identifiers)
  */
 
 :root {
   /* Brand & Accent */
   --color-primary: #1d4ed8;
-  --color-primary-hover: #1e3a8a;
-  --color-primary-deep: #1e3a8a;
+  --color-primary-hover: #1e40af;
+  --color-primary-deep: #172554;
   --color-primary-subtle: #eff6ff;
   --color-on-primary: #ffffff;
 
@@ -20,54 +20,77 @@
   --color-accent-subtle: #f0fdfa;
   --color-on-accent: #ffffff;
 
-  /* MIMADIGI Editorial Amber & Warm Ivory Tokens */
-  --color-amber: #d98a1c;
-  --color-amber-hover: #b87112;
-  --color-amber-deep: #92580a;
-  --color-amber-subtle: #fef5e4;
-  --color-amber-border: #f3d092;
-  --color-ivory: #fcf8ee;
-  --color-ivory-warm: #f8f1df;
-  --color-navy-deep: #0b192c;
+  /* Editorial Amber & Warm Alabaster Tokens */
+  --color-amber: #cf8217;
+  --color-amber-hover: #b46a0d;
+  --color-amber-deep: #8c4f08;
+  --color-amber-subtle: #fef6e7;
+  --color-amber-border: #edd3a4;
+  --color-ivory: #fcf9f2;
+  --color-ivory-warm: #f6efe0;
+  --color-navy-deep: #0a1628;
 
   /* Surfaces & Neutrals */
-  --color-background: #f8fafc;
+  --color-background: #f6f8fb;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
-  --color-surface-tinted: #e9eef6;
-  --color-border: #dbeafe;
-  --color-border-subtle: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  --color-surface-muted: #f1f4f9;
+  --color-surface-tinted: #e8eef6;
+  --color-border: #dce6f5;
+  --color-border-subtle: #e3e8ef;
+  --color-border-strong: #c8d2e0;
 
-  /* Text Hierarchy */
-  --color-text-primary: #0f172a;
-  --color-text-heading: #1e3a8a;
+  /* Text Hierarchy (WCAG AA >= 4.5:1) */
+  --color-text-primary: #0b1526;
+  --color-text-heading: #0a1628;
   --color-text-secondary: #334155;
-  --color-text-muted: #475569;
+  --color-text-muted: #526075;
 
-  /* Internal Platform Dark Navigation Chrome */
-  --color-internal-sidebar: #0f172a;
-  --color-internal-sidebar-hover: #1e293b;
-  --color-internal-sidebar-border: #1e293b;
+  /* Internal Platform Dark Navigation Rail */
+  --color-internal-sidebar: #0b1324;
+  --color-internal-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --color-internal-sidebar-border: rgba(148, 163, 184, 0.14);
   --color-internal-sidebar-text: #cbd5e1;
-  --color-internal-sidebar-muted: #94a3b8;
+  --color-internal-sidebar-muted: #8b9bb4;
 
   /* Semantic Status */
   --color-success: #15803d;
-  --color-success-bg: #dcfce7;
-  --color-warning: #b45309;
-  --color-warning-bg: #fef3c7;
-  --color-danger: #dc2626;
-  --color-danger-bg: #fee2e2;
+  --color-success-bg: #eefbf3;
+  --color-success-border: #bbf0cd;
+  --color-warning: #9a4a06;
+  --color-warning-bg: #fef7e6;
+  --color-warning-border: #f5d896;
+  --color-danger: #c81e1e;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fbcaca;
   --color-info: #1d4ed8;
-  --color-info-bg: #dbeafe;
+  --color-info-bg: #eff6ff;
+  --color-info-border: #c5dcfe;
+
+  /* Data Visualization & Chart Palette (WCAG AA Distinction) */
+  --chart-series-blue: #3b82f6;
+  --chart-series-blue-soft: rgba(96, 165, 250, 0.45);
+  --chart-series-blue-deep: #1e40af;
+  --chart-series-sky: #38bdf8;
+  --chart-series-sky-soft: rgba(56, 189, 248, 0.3);
+  --chart-series-teal: #14b8a6;
+  --chart-series-teal-soft: rgba(20, 184, 166, 0.25);
+  --chart-series-teal-deep: #0f766e;
+  --chart-series-amber: #d97706;
+  --chart-series-amber-light: #fbbf24;
+  --chart-series-amber-pale: #fde68a;
+  --chart-series-amber-soft: rgba(251, 191, 36, 0.24);
+  --chart-series-coral: #dc2626;
+  --chart-series-muted: rgba(148, 163, 184, 0.65);
+  --chart-node-blue-bg: rgba(255, 255, 255, 0.1);
+  --chart-grid-line: #e2e8f0;
+  --chart-axis-text: #475569;
 
   /* Focus Ring */
-  --color-ring: #1d4ed8;
-  --focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.28);
+  --color-ring: #2563eb;
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
 
   /* Typography */
-  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --text-xs: 0.75rem;
@@ -79,7 +102,7 @@
   --text-3xl: 1.875rem;
   --text-4xl: 2.25rem;
 
-  /* Spacing Scale (supports both spacious public layout & dense internal UI) */
+  /* Spacing Scale */
   --space-1: 2px;
   --space-2: 4px;
   --space-3: 8px;
@@ -91,35 +114,57 @@
   --space-9: 64px;
 
   /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
-  /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+  /* Layered Elevation Shadows */
+  --shadow-xs: 0 1px 2px rgba(10, 22, 40, 0.04), 0 1px 1px rgba(10, 22, 40, 0.02);
+  --shadow-sm: 0 2px 6px -1px rgba(10, 22, 40, 0.06), 0 1px 2px -1px rgba(10, 22, 40, 0.04);
+  --shadow-md: 0 12px 28px -8px rgba(10, 22, 40, 0.1), 0 4px 10px -4px rgba(10, 22, 40, 0.05);
+  --shadow-lg: 0 24px 48px -14px rgba(10, 22, 40, 0.16), 0 8px 20px -6px rgba(10, 22, 40, 0.06);
+  --shadow-card-hover: 0 16px 32px -12px rgba(10, 22, 40, 0.12), 0 4px 12px -4px rgba(10, 22, 40, 0.05);
 
   /* Layout Dimensions */
-  --public-header-height: 68px;
+  --public-header-height: 74px;
   --internal-header-height: 60px;
-  --internal-sidebar-width: 252px;
-  --container-max-width: 1240px;
+  --internal-sidebar-width: 256px;
+  --container-max-width: 1280px;
 
   /* Motion */
-  --transition-fast: 150ms ease;
-  --transition-base: 220ms ease;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --transition-fast: 150ms var(--ease-out-quart);
+  --transition-base: 240ms var(--ease-out-expo);
+  --transition-overlay: 280ms var(--ease-out-expo);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  /* Stop decorative entrance & hover spatial motion while keeping clear state & loading cues */
+  .ntx-reveal,
+  .ntx-mega-dropdown,
+  .ntx-hero-badge-dot,
+  .internal-login-card,
+  .mip-ui-modal,
+  .mip-ui-drawer,
+  .mip-ui-toast {
+    animation: none !important;
+  }
+
+  .mip-ui-skeleton,
+  .skeleton-card {
+    animation-duration: 2.8s !important;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    transition-duration: 120ms !important;
   }
 }
-

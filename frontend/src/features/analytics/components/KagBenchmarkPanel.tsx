@@ -192,7 +192,7 @@ export const KagBenchmarkPanel: React.FC = () => {
       header: "Đơn duyệt dự kiến",
       align: "right",
       render: (r) => (
-        <span className="mono" style={{ fontWeight: 700, color: "#0f766e" }}>
+        <span className="mono ntx-text-teal-strong">
           {r.predicted_approved_conversion.toFixed(2)}
         </span>
       ),
@@ -212,7 +212,7 @@ export const KagBenchmarkPanel: React.FC = () => {
       header: "Chênh lệch",
       align: "right",
       render: (r) => (
-        <span className="mono" style={{ color: r.uplift_approved_vs_selected > 0 ? "#0f766e" : "var(--mip-int-text-muted)" }}>
+        <span className={`mono ${r.uplift_approved_vs_selected > 0 ? "ntx-text-teal" : "ntx-text-muted"}`}>
           {r.uplift_approved_vs_selected >= 0 ? "+" : ""}
           {r.uplift_approved_vs_selected.toFixed(2)} đơn
         </span>
@@ -249,7 +249,7 @@ export const KagBenchmarkPanel: React.FC = () => {
           </div>
           <div className="ntx-kpi-cell">
             <span className="ntx-kpi-cell-label">Lượt nhấp &amp; CTR thật</span>
-            <span className="ntx-kpi-cell-val" style={{ color: "#1d4ed8" }}>
+            <span className="ntx-kpi-cell-val ntx-text-primary">
               {formatInteger(k.total_clicks)}
             </span>
             <span className="ntx-kpi-cell-sub">
@@ -263,14 +263,14 @@ export const KagBenchmarkPanel: React.FC = () => {
           </div>
           <div className="ntx-kpi-cell">
             <span className="ntx-kpi-cell-label">Lead (Total Conversion)</span>
-            <span className="ntx-kpi-cell-val" style={{ color: "#0f766e" }}>
+            <span className="ntx-kpi-cell-val ntx-text-teal">
               {formatInteger(k.total_conversions_enquiries)}
             </span>
             <span className="ntx-kpi-cell-sub">CVR: {k.click_to_enquiry_cvr_pct.toFixed(2)}% · CPA: {formatUsd(k.blended_cpa_enquiry_usd)}</span>
           </div>
           <div className="ntx-kpi-cell">
             <span className="ntx-kpi-cell-label">Chốt đơn (Approved)</span>
-            <span className="ntx-kpi-cell-val" style={{ color: "#0f766e" }}>
+            <span className="ntx-kpi-cell-val ntx-text-teal">
               {formatInteger(k.approved_conversions_sales)}
             </span>
             <span className="ntx-kpi-cell-sub">
@@ -396,7 +396,7 @@ export const KagBenchmarkPanel: React.FC = () => {
               </div>
               <div className="ntx-kpi-cell">
                 <span className="ntx-kpi-cell-label">Đơn duyệt dự kiến (Approved)</span>
-                <span className="ntx-kpi-cell-val" style={{ color: "#0f766e" }}>
+                <span className="ntx-kpi-cell-val ntx-text-teal">
                   {predictResult.prediction.approved_conversion.toFixed(2)}
                 </span>
                 <span className="ntx-kpi-cell-sub">
@@ -416,7 +416,7 @@ export const KagBenchmarkPanel: React.FC = () => {
               </div>
               <div className="ntx-kpi-cell">
                 <span className="ntx-kpi-cell-label">Ước lượng phễu tham chiếu</span>
-                <span className="ntx-kpi-cell-val" style={{ color: "#1d4ed8" }}>
+                <span className="ntx-kpi-cell-val ntx-text-primary">
                   {formatInteger(predictResult.funnel_reference.estimated_clicks)} clicks
                 </span>
                 <span className="ntx-kpi-cell-sub">

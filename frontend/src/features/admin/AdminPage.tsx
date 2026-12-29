@@ -67,18 +67,18 @@ const UsersOverviewCard: React.FC<{ readonly allowed: boolean; readonly nonce: n
 
   if (!allowed) {
     return (
-      <section className="mip-dash-panel" aria-label="Tài khoản nhân sự (Users)">
+      <section className="mip-dash-panel" aria-label="Tài khoản nhân sự">
         <div className="mip-dash-panel-header">
           <div className="mip-dash-panel-heading">
-            <h2 className="mip-dash-panel-title">Users Directory</h2>
-            <p className="mip-dash-panel-subtitle">Yêu cầu quyền `iam:user:manage`.</p>
+            <h2 className="mip-dash-panel-title">Tài khoản người dùng</h2>
+            <p className="mip-dash-panel-subtitle">Yêu cầu quyền quản lý tài khoản nhân sự nội bộ.</p>
           </div>
           <Badge variant="neutral">Không có quyền</Badge>
         </div>
         <InlineFeedback
           variant="warning"
           title="Tài nguyên bị giới hạn quyền"
-          message="Tài khoản hiện tại không có quyền iam:user:manage nên hệ thống không gửi yêu cầu tới /api/v1/admin/users."
+          message="Vai trò hiện tại không được cấp quyền xem hoặc quản lý danh sách tài khoản nhân sự."
         />
       </section>
     );
@@ -156,18 +156,18 @@ const EmployeesOverviewCard: React.FC<{ readonly allowed: boolean; readonly nonc
 
   if (!allowed) {
     return (
-      <section className="mip-dash-panel" aria-label="Hồ sơ nhân viên (Employees)">
+      <section className="mip-dash-panel" aria-label="Hồ sơ nhân sự">
         <div className="mip-dash-panel-header">
           <div className="mip-dash-panel-heading">
-            <h2 className="mip-dash-panel-title">Employees Directory</h2>
-            <p className="mip-dash-panel-subtitle">Yêu cầu quyền `iam:employee:read`.</p>
+            <h2 className="mip-dash-panel-title">Hồ sơ nhân sự</h2>
+            <p className="mip-dash-panel-subtitle">Yêu cầu quyền xem danh bạ hồ sơ nhân sự.</p>
           </div>
           <Badge variant="neutral">Không có quyền</Badge>
         </div>
         <InlineFeedback
           variant="warning"
           title="Tài nguyên bị giới hạn quyền"
-          message="Tài khoản hiện tại không có quyền iam:employee:read nên hệ thống không gửi yêu cầu tới /api/v1/admin/employees."
+          message="Vai trò hiện tại không được cấp quyền truy cập danh bạ hồ sơ nhân sự."
         />
       </section>
     );
@@ -256,18 +256,18 @@ const RolesCatalogOverviewCard: React.FC<{ readonly allowed: boolean; readonly n
 
   if (!allowed) {
     return (
-      <section className="mip-dash-panel" aria-label="Vai trò và quyền hạn">
+      <section className="mip-dash-panel" aria-label="Vai trò và phân quyền">
         <div className="mip-dash-panel-header">
           <div className="mip-dash-panel-heading">
-            <h2 className="mip-dash-panel-title">Roles & Permissions Catalog</h2>
-            <p className="mip-dash-panel-subtitle">Yêu cầu quyền `iam:role:read`.</p>
+            <h2 className="mip-dash-panel-title">Vai trò &amp; Phân quyền</h2>
+            <p className="mip-dash-panel-subtitle">Yêu cầu quyền xem danh mục vai trò và ma trận phân quyền.</p>
           </div>
           <Badge variant="neutral">Không có quyền</Badge>
         </div>
         <InlineFeedback
           variant="warning"
           title="Tài nguyên bị giới hạn quyền"
-          message="Tài khoản hiện tại không có quyền iam:role:read nên hệ thống không gửi yêu cầu tới /api/v1/admin/roles và /permissions."
+          message="Vai trò hiện tại không được cấp quyền xem danh mục vai trò và phân quyền hệ thống."
         />
       </section>
     );
@@ -358,12 +358,12 @@ const AuditLogsOverviewCard: React.FC<{ readonly allowed: boolean; readonly nonc
 
   if (!allowed) {
     return (
-      <section className="mip-dash-panel" aria-label="Nhật ký kiểm toán (Audit Logs)">
+      <section className="mip-dash-panel" aria-label="Nhật ký hoạt động">
         <div className="mip-dash-panel-header">
           <div className="mip-dash-panel-heading">
-            <h2 className="mip-dash-panel-title">Audit Logs Viewer</h2>
+            <h2 className="mip-dash-panel-title">Nhật ký hoạt động</h2>
             <p className="mip-dash-panel-subtitle">
-              Yêu cầu quyền `audit:log:read_all` hoặc `audit:log:read_crm`.
+              Yêu cầu quyền xem nhật ký hoạt động toàn hệ thống hoặc phân hệ CRM.
             </p>
           </div>
           <Badge variant="neutral">Không có quyền</Badge>
@@ -371,7 +371,7 @@ const AuditLogsOverviewCard: React.FC<{ readonly allowed: boolean; readonly nonc
         <InlineFeedback
           variant="warning"
           title="Tài nguyên bị giới hạn quyền"
-          message="Tài khoản hiện tại không có quyền đọc nhật ký kiểm toán nên hệ thống không gửi yêu cầu tới /api/v1/admin/audit-logs."
+          message="Vai trò hiện tại không được cấp quyền đọc nhật ký kiểm toán hoạt động."
         />
       </section>
     );

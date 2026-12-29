@@ -73,7 +73,9 @@ export const Drawer: React.FC<DrawerProps> = ({
             aria-label="Đóng ngăn trượt"
             onClick={onClose}
           >
-            ✕
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+            </svg>
           </button>
         </div>
         <div className="mip-ui-dialog-body">{children}</div>

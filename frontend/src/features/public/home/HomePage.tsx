@@ -12,30 +12,30 @@ const HERO_MICRO_BADGES = [
 
 const REALITY_STATS_BENTO = [
   {
-    number: "1.872",
-    title: "Quan sát chiến dịch",
-    desc: "Bản ghi hiệu suất thực nghiệm chuẩn hóa theo từng cấu hình chiến dịch và chu kỳ tuần.",
+    number: "9 giải pháp",
+    title: "Hệ sinh thái tiếp thị số",
+    desc: "Tích hợp từ phân tích dữ liệu, quảng cáo đa kênh, sáng tạo nội dung đến chuyển đổi số doanh nghiệp.",
   },
   {
-    number: "36",
-    title: "Cấu hình đa chiều",
-    desc: "Tổ hợp tầng phễu mục tiêu, định dạng sáng tạo, tệp đối tượng và mức ưu đãi.",
+    number: "3 lớp đối chiếu",
+    title: "Minh bạch từng con số",
+    desc: "Tách bạch dữ liệu thực tế, công thức hòa vốn và kịch bản dự báo để ban lãnh đạo dễ ra quyết định.",
   },
   {
-    number: "52 tuần",
-    title: "Chuỗi dữ liệu",
-    desc: "Theo dõi xuyên suốt biến động chi tiêu, chuyển đổi và doanh thu liên tục cả năm.",
+    number: "Mô phỏng dự báo",
+    title: "Thử nghiệm trước khi chi",
+    desc: "So sánh song song nhiều phương án phân bổ ngân sách và cảnh báo sớm khi vượt vùng an toàn.",
   },
   {
-    number: "4 vai trò · 14 quy trình",
-    title: "Marketing & CRM kết hợp",
-    desc: "Liên thông phân tích dữ liệu, hỗ trợ quyết định và quản trị khách hàng phân quyền chặt chẽ.",
+    number: "Bảo mật 2 tầng",
+    title: "Vận hành B2B khép kín",
+    desc: "Quản trị yêu cầu tư vấn theo quy trình 8 bước và phân quyền chặt chẽ, bảo vệ dữ liệu khách hàng.",
   },
 ] as const;
 
 export const HomePage: React.FC = () => (
   <div>
-    {/* Section 1: MIMADIGI Split-Hero with Native High-Res hero-banner.png */}
+    {/* Section 1: Split-Hero with Optimized WebP Poster */}
     <section className="ntx-poster-hero" aria-labelledby="home-hero-heading">
       <div className="ntx-poster-hero-inner">
         <div className="ntx-hero-copy">
@@ -47,8 +47,8 @@ export const HomePage: React.FC = () => (
           </div>
 
           <h1 id="home-hero-heading" className="ntx-hero-headline ntx-reveal ntx-delay-1">
-            CHI TIỀN QUẢNG CÁO THÌ DỄ.{" "}
-            <span className="ntx-hero-highlight">BIẾT ĐỒNG TIỀN NÀO SINH LỜI</span> MỚI KHÓ.
+            Chi tiền quảng cáo thì dễ.{" "}
+            <span className="ntx-hero-highlight">Biết đồng tiền nào sinh lời</span> mới khó.
           </h1>
 
           <p className="ntx-hero-subtitle ntx-reveal ntx-delay-2">
@@ -59,7 +59,7 @@ export const HomePage: React.FC = () => (
             {HERO_MICRO_BADGES.map((label) => (
               <div key={label} className="ntx-micro-badge">
                 <span className="ntx-micro-badge-icon" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                     <path d="M4 10.5l4 4L16 6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
@@ -71,7 +71,11 @@ export const HomePage: React.FC = () => (
           <div className="ntx-hero-ctas ntx-reveal ntx-delay-4">
             <a href="#bento-dich-vu" className="ntx-btn-amber">
               <span>Khám Phá Giải Pháp</span>
-              <span aria-hidden="true">→</span>
+              <span className="ntx-arrow-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
             </a>
             <Link to="/lien-he" className="ntx-btn-outline-navy">
               Nhận Tư Vấn Miễn Phí
@@ -79,81 +83,17 @@ export const HomePage: React.FC = () => (
           </div>
         </div>
 
-        <div className="ntx-poster-stage ntx-reveal ntx-delay-2" style={{ padding: "24px", background: "#ffffff" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #e5e7eb", paddingBottom: "12px" }}>
-              <div>
-                <div style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.06em", color: "#b45309", textTransform: "uppercase" }}>
-                  Hồ sơ dữ liệu &amp; mô hình thực nghiệm
-                </div>
-                <div style={{ fontSize: "18px", fontWeight: 700, color: "#0b192c", marginTop: "2px" }}>
-                  NTX Marketing Intelligence
-                </div>
-              </div>
-              <span style={{ fontSize: "12px", fontWeight: 600, color: "#0f766e", background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: "999px", padding: "4px 10px" }}>
-                Ridge v2.0.0
-              </span>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
-              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 14px" }}>
-                <div style={{ fontSize: "12px", color: "#64748b" }}>Quy mô tập chiến dịch chính</div>
-                <div style={{ fontSize: "22px", fontWeight: 800, color: "#0b192c", marginTop: "2px" }}>1.872 quan sát</div>
-                <div style={{ fontSize: "12px", color: "#475569" }}>36 cấu hình × 52 tuần liên tục</div>
-              </div>
-              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 14px" }}>
-                <div style={{ fontSize: "12px", color: "#64748b" }}>ROAS gộp lịch sử (Observed)</div>
-                <div style={{ fontSize: "22px", fontWeight: 800, color: "#0f766e", marginTop: "2px" }}>2,42x</div>
-                <div style={{ fontSize: "12px", color: "#475569" }}>Tổng chi tiêu quan sát: $433.804</div>
-              </div>
-              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 14px" }}>
-                <div style={{ fontSize: "12px", color: "#64748b" }}>Lượt chuyển đổi ghi nhận</div>
-                <div style={{ fontSize: "22px", fontWeight: 800, color: "#1d4ed8", marginTop: "2px" }}>2.237 lượt</div>
-                <div style={{ fontSize: "12px", color: "#475569" }}>CPA gộp lịch sử: $193,92</div>
-              </div>
-              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 14px" }}>
-                <div style={{ fontSize: "12px", color: "#64748b" }}>Kiến trúc phân quyền nội bộ</div>
-                <div style={{ fontSize: "22px", fontWeight: 800, color: "#0b192c", marginTop: "2px" }}>4 vai trò RBAC</div>
-                <div style={{ fontSize: "12px", color: "#475569" }}>14 quy trình · Phân tách 0 PII</div>
-              </div>
-            </div>
-
-            <div style={{ background: "#fcfaf5", border: "1px solid #f3e5c3", borderRadius: "12px", padding: "14px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-                <span style={{ fontSize: "13px", fontWeight: 700, color: "#0b192c" }}>
-                  ROAS gộp theo nhóm Retargeting × Creative (52 tuần)
-                </span>
-                <span style={{ fontSize: "11px", color: "#64748b" }}>Số liệu thực nghiệm</span>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                {[
-                  { label: "Dynamic × Creative Low", val: "2,99x", pct: "94%", color: "#0f766e" },
-                  { label: "Dynamic × Creative High", val: "2,94x", pct: "92%", color: "#2563eb" },
-                  { label: "Standard × Creative Low", val: "1,90x", pct: "60%", color: "#d97706" },
-                  { label: "Standard × Creative High", val: "1,89x", pct: "59%", color: "#64748b" },
-                ].map((row) => (
-                  <div key={row.label} style={{ display: "grid", gridTemplateColumns: "155px 1fr 44px", alignItems: "center", gap: "10px", fontSize: "12px" }}>
-                    <span style={{ color: "#334155", fontWeight: 600 }}>{row.label}</span>
-                    <div style={{ height: "9px", background: "#e2e8f0", borderRadius: "999px", overflow: "hidden" }}>
-                      <div style={{ width: row.pct, height: "100%", background: row.color, borderRadius: "999px" }} />
-                    </div>
-                    <span style={{ fontWeight: 700, color: "#0b192c", textAlign: "right" }}>{row.val}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-              <span style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", background: "#f1f5f9", borderRadius: "8px", padding: "6px 10px" }}>
-                Biên ngân sách lịch sử: $82 – $446/tuần
-              </span>
-              <span style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", background: "#f1f5f9", borderRadius: "8px", padding: "6px 10px" }}>
-                Quy gán tuyến tính &amp; Permutation Importance
-              </span>
-              <span style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", background: "#f1f5f9", borderRadius: "8px", padding: "6px 10px" }}>
-                Mô phỏng What-If &amp; Hòa vốn
-              </span>
-            </div>
+        <div className="ntx-poster-stage ntx-reveal ntx-delay-2">
+          <div className="ntx-poster-crop">
+            <img
+              src="/images/hero-banner-stage.webp"
+              alt="NTX — Nền tảng Phân tích, Dự báo ROAS và Mô phỏng Kịch bản Ngân sách Marketing"
+              className="ntx-poster-img"
+              width={1100}
+              height={1213}
+              loading="eager"
+              decoding="async"
+            />
           </div>
         </div>
       </div>
@@ -207,29 +147,15 @@ export const HomePage: React.FC = () => (
 
     {/* Section 5: Executive CTA Banner */}
     <section
-      className="home-band"
-      style={{
-        background: "linear-gradient(135deg, #0b192c 0%, #172554 100%)",
-        color: "#ffffff",
-      }}
+      className="home-band home-band-cobalt"
       aria-labelledby="home-cta-heading"
     >
       <div className="home-inner home-cta-box">
         <div>
-          <span
-            className="ntx-section-eyebrow"
-            style={{
-              background: "rgba(245, 158, 11, 0.16)",
-              borderColor: "rgba(251, 191, 36, 0.4)",
-              color: "#fde68a",
-            }}
-          >
-            Sẵn sàng tối ưu ngân sách
-          </span>
-          <h2 id="home-cta-heading" className="home-section-title" style={{ color: "#ffffff" }}>
+          <h2 id="home-cta-heading" className="home-section-title">
             Kiểm chứng kịch bản tăng trưởng trước khi giải ngân kỳ tiếp theo
           </h2>
-          <p className="home-section-lead" style={{ color: "#cbd5e1" }}>
+          <p className="home-section-lead">
             Chia sẻ mục tiêu doanh thu, cấu trúc kênh đang chạy và mức ngân sách dự kiến — chuyên gia dữ liệu NTX sẽ cùng doanh nghiệp bạn xây dựng lộ trình tối ưu rõ ràng.
           </p>
         </div>

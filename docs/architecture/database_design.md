@@ -1,187 +1,101 @@
-# Database Design — Marketing Intelligence Platform
+# Thiết kế Cơ sở dữ liệu — Nền tảng NTX
 
-**Version:** 1.0  
-**Last updated:** 2026-11-13  
-**Status:** DRAFT  
-**Document owner:** Project maintainer (name to be assigned)  
-**Source of truth:** [Marketing Intelligence System Brief](../Marketing_Intelligence_System_Brief_for_Codex_Antigravity_v1.md) for target; inspected ORM source for current definitions  
-**References:** [Documentation Index](../README.md), [Project Overview](../00_Project_Overview/project_overview.md), [System Architecture](../02_System_Architecture/system_architecture.md), [SRS](../01_SRS/software_requirements_specification.md), [CRM Workflow](../08_CRM_RBAC/crm_workflow.md)
+Tài liệu mô tả cấu trúc cơ sở dữ liệu thực tế của hệ thống NTX theo hai bản migration Alembic (`0001`, `0002`), gồm **33 bảng** (32 bảng nghiệp vụ/hệ thống và bảng `alembic_version`), áp dụng thống nhất trên **PostgreSQL 16** (môi trường chính) và **SQLite** (môi trường demo cục bộ `backend/local_demo.db`).
 
-> Read-only source review only. The physical `backend/platform.db` file was not opened, queried, hashed, or modified. “Current ORM” below means the SQLAlchemy declarations in source; physical database conformance is `UNVERIFIED`.
+---
 
-## 1. Current Database Design — ORM source
+## 1. Kiến trúc phân tách dữ liệu (Zero PII Boundary)
 
-### 1.1 Configuration and connection lifecycle
-
-- `backend/app/core/config.py` defines `Settings.database_url`; default is a SQLite URL pointing to the project-authorized primary path `backend/platform.db`.
-- Pydantic Settings permits configuration via environment (normally `DATABASE_URL`) and a `.env` at `backend/.env`. The file/value was not read; the effective runtime URL is therefore `UNVERIFIED`.
-- `backend/app/db/session.py` creates a SQLAlchemy engine and `SessionLocal` at module import. SQLite gets `check_same_thread=False`, and a connect event enables `PRAGMA foreign_keys=ON`.
-- `get_db()` creates a session, yields it, then closes it in `finally`.
-- For a non-memory SQLite URL, the session module attempts to create the parent directory. No database operation or application startup occurred in this audit.
-- Current inspected `backend/app/main.py` has no `create_all` or migration invocation. Physical schema and deployed schema version are `UNVERIFIED`.
-
-### 1.2 ORM tables
-
-#### `campaigns` — model `Campaign`
-
-Source: `backend/app/models/campaign.py`.
-
-| Column | SQLAlchemy type | Key / constraint | Nullable | Default |
-|---|---|---|---|---|
-| `id` | Integer (inferred by SQLAlchemy from integer PK annotation) | Primary key | No (primary key) | Database-generated integer PK behavior; exact physical behavior unverified |
-| `campaign_id` | `String(50)` | Unique; indexed | No | None |
-| `funnel` | `String(20)` | — | No | None |
-| `retargeting` | `String(30)` | — | No | None |
-| `audience` | `String(50)` | — | No | None |
-| `creative` | `String(20)` | — | No | None |
-| `created_at` | `DateTime` | — | No | Server default `CURRENT_TIMESTAMP` |
-
-Relationship: `Campaign.weekly_metrics` is one-to-many to `CampaignWeeklyMetric`, `back_populates="campaign"`, with ORM cascade `all, delete-orphan`. The ORM relationship behavior is source-defined; physical FK behavior is defined on the child model below.
-
-#### `campaign_weekly_metrics` — model `CampaignWeeklyMetric`
-
-Source: `backend/app/models/campaign_weekly_metric.py`.
-
-| Column | SQLAlchemy type | Key / constraint | Nullable | Default |
-|---|---|---|---|---|
-| `id` | Integer (inferred from integer PK annotation) | Primary key | No (primary key) | Database-generated integer PK behavior; exact physical behavior unverified |
-| `campaign_id_ref` | Integer | FK → `campaigns.id`, `ON DELETE CASCADE`; indexed | No | None |
-| `record_date` | `Date` | Part of unique constraint; indexed | No | None |
-| `audience_size` | `Integer` | — | No | None |
-| `ctr` | `Float` | — | No | None |
-| `conversions` | `Integer` | — | No | None |
-| `roas` | `Float` | — | No | None |
-| `spend` | `Float` | — | No | None |
-| `derived_revenue` | `Float` | — | No | None |
-| `created_at` | `DateTime` | — | No | Server default `CURRENT_TIMESTAMP` |
-
-Table constraint: unique (`campaign_id_ref`, `record_date`), named `uq_campaign_week_date`. Relationship: many-to-one `campaign` back to `Campaign.weekly_metrics`.
-
-### 1.3 Current database status and naming discrepancy
-
-The source model table names are exactly `campaigns` and `campaign_weekly_metrics`. The historical Phase 1 database design uses `campaign_metrics`; that is a historical design name and must not be mistaken for the current ORM table name. No rename or migration is proposed here.
-
-The owner-designated primary DB is `backend/platform.db`. No direct inspection of its catalog, tables, rows, constraints, or migration state was made. Therefore, the on-disk schema matching the ORM is **UNVERIFIED**. Any source audit's earlier physical DB findings are dated evidence and not a new confirmation in this task.
-
-## 2. Target Database Design — logical proposal
-
-This section describes candidate logical entities to support the System Brief. It is not the current schema, DDL, migration request, or approval to add tables. Field names/types, retention, uniqueness, soft-delete, audit and exact role representation require review. Keep the current campaigns data model distinct from CRM identity unless an approved source/attribution key exists.
-
-| Target entity | Purpose and candidate fields (illustrative) | Candidate keys/relations | Integrity and open decisions |
-|---|---|---|---|
-| `users` | Authentication identity: id, email, password hash, name, phone, active flag, timestamps | PK `id`; unique normalized email | Hashing/auth lifecycle, normalization and account recovery require security design. |
-| `roles` | Named role/profile: id, code, display name | PK `id`; unique code | Exact codes and whether Admin/Sales Manager or Marketing Manager are roles/profiles: `NEEDS_CONFIRMATION`. |
-| `permissions` | Stable permission identifiers and descriptions | PK `id`; unique permission code | Permission vocabulary is not finalized. |
-| `user_roles` | User-to-role/profile assignment | Composite/individual PK; FKs to users and roles | Whether users may have multiple roles and effective-date/audit policy: `NEEDS_CONFIRMATION`. |
-| `role_permissions` | Role/profile-to-permission mapping | Composite/individual PK; FKs to roles and permissions | Must implement only owner-approved matrix decisions. |
-| `customers` | Customer identity/profile if separated from authentication: id, contact/profile fields, timestamps | PK `id`; possible FK to users | Whether customer is a user subtype or separate entity, duplicate matching, consent/privacy: `NEEDS_CONFIRMATION`. |
-| `employees` | Staff profile and active organizational status | PK `id`; possible FK to users | Employee vs user ownership and role source: `NEEDS_CONFIRMATION`. |
-| `services` | Catalog of the eight selected services: id, name/code, description, active flag | PK `id`; unique code | Catalog lifecycle and history of service changes require decision. |
-| `consultation_requests` | Request details, customer link if authenticated, submitter/contact snapshot, status, timestamps | PK `id`; optional FK to customers/users | State names/transitions and contact snapshot policy require approval; no CRM conversion label implied. |
-| `consultation_request_services` | Many-to-many selected services per request | PK may be composite; FKs to consultation_requests and services | Unique request/service pair; deletion and service snapshot behavior need confirmation. |
-| `lead_assignments` | Append-only assignment/reassignment events: request, prior/new assignee, actor, time, optional reason | PK `id`; FKs to request and employee/user | Preserve history; exact actor/assignee nullability and reason policy require decision. |
-| `consultation_histories` | Request state/action history: actor, prior/new state, time, note/reference | PK `id`; FKs to request and user | Do not invent state values; audit coverage/retention require approval. |
-| `customer_interactions` | Contact/care events with type, time, actor, content, customer-visible flag | PK `id`; FKs to customer/request/user | Interaction taxonomy, internal vs visible fields, attachments and retention: `NEEDS_CONFIRMATION`. |
-| `appointments` | Scheduled consultation and permitted meeting details/status | PK `id`; FKs to request/customer/assigned employee as approved | Booking, status, reschedule/cancel/conflict rules require confirmation. |
-| `audit_logs` | Important security/operational actions with actor, action, entity reference, time and safe metadata | PK `id`; actor FK policy to decide | Immutability, redaction, retention, access and transaction strategy require security review. |
-| `campaigns` | Current campaign configuration entity | Existing current ORM definition; PK `id` | Preserve current source table/contract; any changes require separate review. |
-| `campaign_weekly_metrics` | Current weekly campaign observations and derived revenue field | Existing current ORM definition; FK campaign | Preserve weekly granularity/unique campaign-date; do not equate rows with independent campaigns. |
-| `ml_model_metadata` (optional) | Model identifier/version, target, features, validation protocol/metrics, artifact reference, trained-at | PK `id`; unique version/key as approved | Whether metadata belongs in DB or versioned files and what metrics are approved: `NEEDS_CONFIRMATION`. |
-| `prediction_records` (optional) | Prediction request/result provenance for reproducibility: model ref, inputs reference, outputs, requester/time | PK `id`; FK model/user subject to policy | PII, retention, whether to persist predictions, and target semantics require approval. Never infer CRM purchase outcomes from current ads dataset. |
-| `what_if_scenarios` (optional) | User scenario assumptions and simulated output/provenance | PK `id`; FKs user/model where permitted | Persistence vs stateless calculation, retention, access scope, and output fields require confirmation. Simulation is not causal evidence. |
-
-No table is proposed for storing Gemini as an authority. If explanation audit is required, its retention/content and privacy treatment must be separately approved; never store secrets or unnecessary CRM/PII in prompts/logs.
-
-## 3. ERD
-
-### 3.1 Current ORM relationship
+Cơ sở dữ liệu được chia thành **4 nhóm bảng** và giữ ranh giới tách biệt hoàn toàn giữa nhóm chứa thông tin cá nhân khách hàng (**CRM PII**) với nhóm phân tích/dự báo (**Campaign Analytics & ML**):
 
 ```mermaid
 erDiagram
-    CAMPAIGNS ||--o{ CAMPAIGN_WEEKLY_METRICS : has_weekly_observations
-    CAMPAIGNS {
-        int id PK
-        string campaign_id UK
-        string funnel
-        string retargeting
-        string audience
-        string creative
-        datetime created_at
-    }
-    CAMPAIGN_WEEKLY_METRICS {
-        int id PK
-        int campaign_id_ref FK
-        date record_date
-        int audience_size
-        float ctr
-        int conversions
-        float roas
-        float spend
-        float derived_revenue
-        datetime created_at
-    }
+    roles ||--o{ role_permissions : has
+    permissions ||--o{ role_permissions : granted_in
+    roles ||--o{ users : assigned_to
+    users ||--o| employees : links_to
+    users ||--o{ refresh_sessions : owns
+    users ||--o{ audit_logs : performs
+
+    employees ||--o{ crm_accounts : owns
+    crm_accounts ||--o{ contacts : contains
+    crm_accounts ||--o{ leads : has
+    contacts ||--o{ leads : primary_contact
+    pipeline_stages ||--o{ leads : current_stage
+    lead_sources ||--o{ leads : originates
+    leads ||--o{ customer_needs : records
+    leads ||--o{ interactions : logs
+    leads ||--o{ follow_ups : schedules
+    leads ||--o{ appointments : books
+    leads ||--o{ status_histories : tracks
+    leads ||--o{ consultation_requests : links_from
+    consultation_requests ||--o{ consultation_request_services : selects
+    services ||--o{ consultation_request_services : included_in
+
+    users ||--o{ dataset_imports : uploads
+    dataset_imports ||--o{ campaigns : contains
+    campaigns ||--o{ campaign_weekly_metrics : records_weekly
+    dataset_imports ||--o{ model_runs : trains_on
+    model_runs ||--o{ model_evaluations : evaluates
 ```
 
-This diagram represents ORM declarations only. Physical database correspondence is `UNVERIFIED`.
+---
 
-### 3.2 Target logical relationship proposal
+## 2. Danh sách 33 bảng theo phân hệ
 
-```mermaid
-erDiagram
-    USERS ||--o{ USER_ROLES : assigned
-    ROLES ||--o{ USER_ROLES : contains
-    ROLES ||--o{ ROLE_PERMISSIONS : grants
-    PERMISSIONS ||--o{ ROLE_PERMISSIONS : included
-    USERS o|--o| CUSTOMERS : may_represent
-    USERS o|--o| EMPLOYEES : may_represent
-    CUSTOMERS ||--o{ CONSULTATION_REQUESTS : owns
-    CONSULTATION_REQUESTS ||--o{ CONSULTATION_REQUEST_SERVICES : selects
-    SERVICES ||--o{ CONSULTATION_REQUEST_SERVICES : selected_for
-    CONSULTATION_REQUESTS ||--o{ LEAD_ASSIGNMENTS : assignment_history
-    EMPLOYEES o|--o{ LEAD_ASSIGNMENTS : assigned_employee
-    USERS ||--o{ LEAD_ASSIGNMENTS : assignment_actor
-    CONSULTATION_REQUESTS ||--o{ CONSULTATION_HISTORIES : history
-    USERS o|--o{ CONSULTATION_HISTORIES : actor
-    CONSULTATION_REQUESTS ||--o{ CUSTOMER_INTERACTIONS : has
-    USERS o|--o{ CUSTOMER_INTERACTIONS : records
-    CONSULTATION_REQUESTS ||--o{ APPOINTMENTS : schedules
-    EMPLOYEES o|--o{ APPOINTMENTS : assigned_to
-    CAMPAIGNS ||--o{ CAMPAIGN_WEEKLY_METRICS : has_weekly_observations
-    ML_MODEL_METADATA o|--o{ PREDICTION_RECORDS : describes
-    USERS o|--o{ PREDICTION_RECORDS : requests
-    USERS o|--o{ WHAT_IF_SCENARIOS : creates
-    ML_MODEL_METADATA o|--o{ WHAT_IF_SCENARIOS : may_reference
-```
+### 2.1. Xác thực, Nhân sự, Phân quyền RBAC & Kiểm toán (8 bảng)
+| Bảng | Số cột | Khóa chính | Khóa ngoại chính | Vai trò |
+|---|---:|---|---|---|
+| `roles` | 6 | `id` | — | 4 vai trò chuẩn (`ADMIN`, `SALES_MANAGER`, `SALES_STAFF`, `MARKETING_ANALYST`). |
+| `permissions` | 5 | `id` | — | Danh mục 27 mã quyền nguyên tử. |
+| `role_permissions` | 4 | `id` | `role_id → roles.id`, `permission_id → permissions.id` | Bảng nối gán quyền cho từng vai trò (41 liên kết mặc định). |
+| `users` | 14 | `id` | `role_id → roles.id` | Tài khoản đăng nhập nội bộ, mật khẩu băm, trạng thái khóa đăng nhập. |
+| `employees` | 12 | `id` | `user_id → users.id` | Hồ sơ nhân sự kinh doanh/phân tích gắn 1-1 với tài khoản nội bộ. |
+| `refresh_sessions` | 12 | `id` | `user_id → users.id` | Theo dõi phiên JWT Refresh Token và xoay vòng phiên an toàn. |
+| `revoked_tokens` | 6 | `id` | `user_id → users.id` | Lưu danh sách mã phiên đã thu hồi khi đăng xuất hoặc thu hồi phiên. |
+| `audit_logs` | 13 | `id` | `actor_user_id → users.id` | Nhật ký kiểm toán hệ thống & CRM (phạm vi toàn cục cho Admin, CRM cho Sales Manager). |
 
-**Target ERD caveat:** every entity and relation in this diagram is a proposal, not current schema. In particular, `customers` as a user subtype, assignment actor/assignee details, optional model/scenario persistence, and role-permission cardinality need approval. No CRM-to-campaign FK is proposed.
+### 2.2. Tiếp nhận công khai & Danh mục dịch vụ (6 bảng)
+| Bảng | Số cột | Khóa chính | Khóa ngoại chính | Vai trò |
+|---|---:|---|---|---|
+| `services` | 8 | `id` | — | Danh mục 9 dịch vụ công khai hiển thị trên website và biểu mẫu tư vấn. |
+| `lead_sources` | 6 | `id` | — | Danh mục nguồn tiếp nhận (`WEBSITE`, `FACEBOOK`, `REFERRAL`, `PARTNER`...). |
+| `pipeline_stages` | 6 | `id` | — | Danh mục 8 giai đoạn bán hàng từ `NEW_LEAD` đến `WON`/`LOST`. |
+| `contact_inquiries` | 19 | `id` | — | Lưu yêu cầu liên hệ chung gửi từ website công khai kèm trạng thái đồng ý dữ liệu. |
+| `public_intake_idempotency` | 8 | `id` | — | Khóa chống gửi trùng lặp biểu mẫu công khai. |
+| `public_rate_limit_events` | 5 | `id` | — | Ghi nhận tần suất gửi biểu mẫu công khai phục vụ giới hạn lưu lượng. |
 
-## 4. Database safety rules
+### 2.3. Quản trị khách hàng nội bộ — CRM B2B (13 bảng)
+| Bảng | Số cột | Khóa chính | Khóa ngoại chính | Vai trò |
+|---|---:|---|---|---|
+| `crm_accounts` | 19 | `id` | `account_owner_employee_id → employees.id` | Hồ sơ doanh nghiệp/tổ chức khách hàng. |
+| `contacts` | 13 | `id` | `account_id → crm_accounts.id` | Danh bạ người liên hệ (hỗ trợ che PII 2 tầng cho `SALES_STAFF`). |
+| `leads` | 28 | `id` | `account_id`, `primary_contact_id`, `current_stage_id`, `lead_owner_employee_id`, `source_id` | Cơ hội kinh doanh theo quy trình 8 bước, gắn nguồn và nhân sự phụ trách. |
+| `consultation_requests` | 24 | `id` | `account_id`, `contact_id`, `lead_id`, `source_id` | Yêu cầu tư vấn B2B gửi từ `/lien-he` (tự tạo Account/Contact/Lead). |
+| `consultation_request_services` | 5 | `id` | `request_id → consultation_requests.id`, `service_id → services.id` | Danh sách dịch vụ khách chọn trong từng yêu cầu tư vấn. |
+| `customer_needs` | 14 | `id` | `lead_id → leads.id`, `updated_by_employee_id → employees.id` | Nhu cầu, ngân sách dự kiến và mục tiêu tiếp thị của từng Lead. |
+| `customer_need_histories` | 8 | `id` | `customer_need_id`, `lead_id`, `updated_by_employee_id` | Lịch sử chỉnh sửa hồ sơ nhu cầu khách hàng. |
+| `interactions` | 11 | `id` | `lead_id`, `account_id`, `contact_id`, `employee_id`, `actor_user_id` | Lịch sử tương tác (gọi điện, email, gặp mặt) gắn với Lead. |
+| `follow_ups` | 11 | `id` | `lead_id`, `assigned_employee_id`, `created_by_user_id` | Lịch chăm sóc định kỳ và theo dõi quá hạn SLA. |
+| `appointments` | 14 | `id` | `lead_id`, `account_id`, `contact_id`, `host_employee_id` | Lịch hẹn tư vấn với khách hàng doanh nghiệp. |
+| `status_histories` | 10 | `id` | `lead_id`, `from_stage_id`, `to_stage_id`, `changed_by_user_id` | Lịch sử chuyển giai đoạn bán hàng (kèm lý do khi chuyển nhanh/mở lại). |
+| `account_assignments` | 9 | `id` | `account_id`, `previous_owner_employee_id`, `new_owner_employee_id`, `assigned_by_user_id` | Lịch sử phân công người phụ trách doanh nghiệp. |
+| `lead_assignments` | 9 | `id` | `lead_id`, `previous_owner_employee_id`, `new_owner_employee_id`, `assigned_by_user_id` | Lịch sử phân công người phụ trách Lead. |
 
-- Do not use `drop_all` in ordinary development, startup, or deployment workflows.
-- Do not execute a seed script without explicit approval, a verified target database, and an isolated safety plan; never seed the primary DB by default.
-- No migration is performed or authorized by this documentation phase.
-- Tests must use isolated in-memory or dedicated test databases and must fail safely if they resolve to the primary database.
-- Before any future schema change, verify and record the target DB, create and verify a backup, review the migration, and test against an isolated copy first. Do not restore by blind overwrite.
-- Preserve `backend/platform.db` as the project-designated primary current database. Do not create, rename, move, or replace it to match historical documentation.
-- PostgreSQL is not the current database choice for stabilization. Use it only after an approved migration design, backup/recovery plan, and migration/test plan.
-- Do not treat ORM metadata or `create_all` as a substitute for reviewed versioned migrations in a production change.
+### 2.4. Dữ liệu chiến dịch, Phân tích & Theo dõi mô hình ML (5 bảng + 1 bảng hệ thống)
+| Bảng | Số cột | Khóa chính | Khóa ngoại chính | Vai trò |
+|---|---:|---|---|---|
+| `dataset_imports` | 12 | `id` | `imported_by_user_id → users.id` | Lịch sử nhập tệp CSV, phiên bản kích hoạt (`is_active`), nguồn gốc (`lineage`) và mã SHA-256. |
+| `campaigns` | 8 | `id` | `dataset_import_id → dataset_imports.id` | Danh mục 36 cấu hình chiến dịch (`CAMP_01..36`: `Funnel`, `Retargeting`, `Audience`, `Creative`). |
+| `campaign_weekly_metrics` | 10 | `id` | `campaign_id_ref → campaigns.id` | 1.872 bản ghi hiệu suất theo tuần (`record_date`, `spend`, `audience_size`, `ctr`, `conversions`, `roas`, `derived_revenue`). |
+| `model_runs` | 15 | `id` | `dataset_import_id → dataset_imports.id` | Danh mục phiên bản mô hình ML (`Ridge v2.0.0`), trạng thái và siêu dữ liệu huấn luyện. |
+| `model_evaluations` | 12 | `id` | `model_run_id → model_runs.id` | Lưu các chỉ số đánh giá mô hình (`MAE`, `RMSE`, `R²`, `WAPE`) theo từng tác vụ và tập kiểm định. |
+| `alembic_version` | 1 | `version_num` | — | Quản lý phiên bản migration CSDL hiện hành của Alembic. |
 
-## 5. Unverified items and decisions
+---
 
-- Physical schema of `backend/platform.db`, row contents, SQLite version, PRAGMA state, and DB file health were not inspected.
-- Effective `DATABASE_URL` at runtime is unknown because environment and `.env` values were not read.
-- No Alembic configuration/revision inventory was established as part of this source read; package declaration alone is not migration support.
-- Target role schema, CRM state enum, visibility fields, audit/retention, soft deletion, request-service snapshot policy, and optional prediction/scenario persistence need owner/security review.
-- Historical Phase 1 uses `campaign_metrics`; current ORM uses `campaign_weekly_metrics`. Do not rename either based solely on this discrepancy.
-
-## 6. References
-
-- [System Brief](../Marketing_Intelligence_System_Brief_for_Codex_Antigravity_v1.md)
-- [Project Overview](../00_Project_Overview/project_overview.md)
-- [System Architecture](../02_System_Architecture/system_architecture.md)
-- [SRS](../01_SRS/software_requirements_specification.md)
-- [CRM Workflow](../08_CRM_RBAC/crm_workflow.md)
-- [Role-Permission Matrix](../08_CRM_RBAC/role_permission_matrix.md)
-- [Historical Phase 1 database design](../phase-1/database_design.md)
-- [Current ORM source: Campaign](../../backend/app/models/campaign.py)
-- [Current ORM source: CampaignWeeklyMetric](../../backend/app/models/campaign_weekly_metric.py)
+## 3. Ràng buộc toàn vẹn chính
+- **Khóa ngoại & Toàn vẹn tham chiếu:** Bật `PRAGMA foreign_keys=ON` trên SQLite và khóa ngoại chuẩn trên PostgreSQL 16.
+- **Chống trùng dữ liệu tuần:** Cặp `(campaign_id_ref, record_date)` duy nhất trong `campaign_weekly_metrics`.
+- **Khóa đồng thời giao dịch:** Sử dụng `FOR NO KEY UPDATE` trên PostgreSQL 16 khi xoay vòng/thu hồi `refresh_sessions` và chuyển trạng thái nhạy cảm.
+- **An toàn đường dẫn CSDL:** Tệp dữ liệu gốc và môi trường demo cô lập (`backend/local_demo.db`) được khởi tạo riêng qua `backend/scripts/prepare_demo_database.py`.

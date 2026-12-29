@@ -67,7 +67,7 @@ function parseSpendTiers(raw: string): { tiers: number[] | null; error: string |
     if (!Number.isFinite(val) || val <= 0) {
       return {
         tiers: null,
-        error: "Danh sách comparison_spend_tiers phải gồm các số dương cách nhau bởi dấu phẩy (VD: 200, 300, 400).",
+        error: "Danh sách các mức ngân sách so sánh phải gồm các số dương cách nhau bởi dấu phẩy (VD: 200, 300, 400).",
       };
     }
     tiers.push(val);
@@ -120,19 +120,25 @@ const WHATIF_PRESETS: readonly WhatIfPreset[] = [
 ];
 
 const FUNNEL_VI: Readonly<Record<DecisionFunnel, string>> = {
-  TOFU: "TOFU (Đầu phễu)",
-  MOFU: "MOFU (Giữa phễu)",
-  BOFU: "BOFU (Cuối phễu)",
+  TOFU: "Đầu phễu · Nhận diện",
+  MOFU: "Giữa phễu · Cân nhắc",
+  BOFU: "Cuối phễu · Chốt đơn",
 };
 
 const RETARGETING_VI: Readonly<Record<DecisionRetargeting, string>> = {
-  Standard: "Tiêu chuẩn",
-  Dynamic: "Động (Dynamic)",
+  Standard: "Mẫu cố định (Chuẩn)",
+  Dynamic: "Động (SP vừa xem)",
+};
+
+const AUDIENCE_VI: Readonly<Record<DecisionAudience, string>> = {
+  Custom: "Khách quen (Custom)",
+  "Lookalike_1%": "Tương tự 1% (Gần)",
+  "Lookalike_5%": "Mở rộng 5% (Rộng)",
 };
 
 const CREATIVE_VI: Readonly<Record<DecisionCreative, string>> = {
-  Low: "Cơ bản",
-  High: "Cá nhân hóa cao",
+  Low: "Nội dung chung (Thấp)",
+  High: "Nội dung riêng (Cao)",
 };
 
 export const WhatIfExplorerPage: React.FC = () => {
@@ -596,7 +602,7 @@ export const WhatIfExplorerPage: React.FC = () => {
               >
                 {DECISION_AUDIENCES.map((opt) => (
                   <option key={opt} value={opt}>
-                    {opt}
+                    {AUDIENCE_VI[opt] ?? opt}
                   </option>
                 ))}
               </select>
