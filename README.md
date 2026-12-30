@@ -12,7 +12,7 @@ Hệ thống tích hợp phân tích hiệu suất chiến dịch quảng cáo, 
 - `frontend/`: Giao diện web React 18, TypeScript 5, Vite 5 (website công khai và khu vực nội bộ theo 4 vai trò).
 - `data/raw/`: Tệp dữ liệu thực nghiệm `Coffeeshop_Personalization_Campaign_Data.csv` (1.872 dòng, 36 cấu hình × 52 tuần).
 - `ml/`: Kịch bản huấn luyện (`train_production_models.py`) và đối chiếu chỉ số (`validate_metrics.py`).
-- `tests/`: Bộ kiểm thử đơn vị và `tests/verification/` (kịch bản + nhật ký kiểm thử đối chiếu với Bảng 15 báo cáo).
+- `tests/`: Bộ kiểm thử đơn vị và `tests/verification/` (kịch bản + nhật ký kiểm thử đối chiếu với Bảng 4.9 báo cáo).
 
 ## Hướng dẫn cài đặt và chạy thử
 
@@ -28,21 +28,21 @@ pip install -r backend/requirements.txt
 Sao chép `.env.example` thành `.env` và điền thông số kết nối PostgreSQL 16 (hoặc dùng SQLite cục bộ để chạy thử nhanh):
 
 ```powershell
-# Chạy thử nhanh với SQLite cục bộ (tự khởi tạo dữ liệu mẫu)
+# Chạy thử nhanh với SQLite cục bộ (tự khởi tạo dữ liệu mẫu 33 bảng)
 $env:DATABASE_URL="sqlite:///./backend/local_demo.db"
 $env:MIP_JWT_SECRET_KEY="local-demo-secret-key-at-least-32-chars"
 $env:MIP_APP_ENV="development"
 $env:MIP_REQUIRE_POSTGRESQL="0"
-python backend/scripts/prepare_demo_database.py
+python backend/scripts/prepare_demo_database.py --database backend/local_demo.db
 python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8001
 ```
 
 ### 2. Frontend (React + Vite)
 
-```bash
+```powershell
 cd frontend
 npm install
-# Trỏ API về cổng backend (mặc định 8000 hoặc 8001)
+$env:VITE_API_BASE_URL="http://127.0.0.1:8001/api/v1"
 npm run dev
 ```
 
@@ -51,7 +51,7 @@ Mở trình duyệt tại `http://localhost:5173`.
 ### 3. Tài khoản trình diễn nội bộ (môi trường demo)
 
 - Chuyên viên Phân tích (`MARKETING_ANALYST`): `analyst@mip.vn`
-- Trưởng phòng Kinh doanh (`SALES_MANAGER`): `manager@mip.vn`
+- Trưởng phòng Kinh doanh (`SALES_MANAGER`): `sales.manager@mip.vn`
 - Nhân viên Kinh doanh (`SALES_STAFF`): `sales1@mip.vn`, `sales2@mip.vn`
 - Quản trị viên (`ADMIN`): `admin@mip.vn`
 

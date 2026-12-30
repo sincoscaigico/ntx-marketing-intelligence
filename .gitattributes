@@ -1,0 +1,4 @@
+# Preserve exact byte-for-byte LF line endings for research CSV datasets (SHA-256 lineage)
+data/raw/*.csv -text
+data/processed/*.csv -text
+*.joblib binary

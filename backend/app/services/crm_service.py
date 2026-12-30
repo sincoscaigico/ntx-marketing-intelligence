@@ -172,7 +172,7 @@ def provision_controlled_demo_accounts(
     allow_demo_provisioning: bool = False,
     demo_password: str = "Mip@2026",
 ) -> None:
-    """Explicit offline/test-only demo persona provisioning on the frozen 28-table schema.
+    """Explicit offline/test-only demo persona provisioning on the NTX 33-table schema.
 
     Strictly forbidden in production and never invoked by runtime API endpoints.
     Creates strictly the 4 canonical MVP roles (no CUSTOMER, no MARKETING_MANAGER).

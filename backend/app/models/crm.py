@@ -1,6 +1,6 @@
 """SQLAlchemy 2.0 ORM Models for Domains B1 (IAM), B2 (CRM), B3 (Sales Ops), and B4 (Audit).
 
-Strictly implements the frozen 28-table architecture defined in:
+Implements the PostgreSQL IAM & CRM schema (part of the 33-table NTX database architecture, Alembic 0001-0005).
 `docs/TASK_FINAL_ARCHITECTURE_BASELINE.md`
 """
 

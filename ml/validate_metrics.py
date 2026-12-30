@@ -7,7 +7,8 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
-csv_path = Path("C:/Users/Asus/Desktop/marketing-intelligence-platform/data/raw/Coffeeshop_Personalization_Campaign_Data.csv")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+csv_path = REPO_ROOT / "data" / "raw" / "Coffeeshop_Personalization_Campaign_Data.csv"
 print("Reading raw CSV from:", csv_path)
 
 df = pd.read_csv(csv_path)

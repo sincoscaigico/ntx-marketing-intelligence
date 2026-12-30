@@ -1,316 +1,86 @@
-GENERATED_AT: 2026-12-24T15:34:41
-=== 1. RBAC & ROUTE COUNT AUDIT (DIRECT FROM SOURCE) ===
-Source file: backend/scripts/seed_canonical_catalogs.py
-
-Source file: frontend/src/types/auth.ts
-  CANONICAL_ROLES count=4: ['ADMIN', 'SALES_MANAGER', 'SALES_STAFF', 'MARKETING_ANALYST']
-  CANONICAL_PERMISSIONS count=27, unique=27
-
-FastAPI @router.* endpoints across backend/app/api/v1/endpoints/*.py: total=43
-  admin.py: 16
+GENERATED_AT: 2026-12-30T23:08:30
+BRANCH: final-submission
+=== 1. RBAC & FASTAPI ROUTE COUNT AUDIT (DIRECT FROM SOURCE) ===
+CANONICAL_ROLES count=4: ['ADMIN', 'SALES_MANAGER', 'SALES_STAFF', 'MARKETING_ANALYST']
+CANONICAL_PERMISSIONS count=27
+FastAPI @router.* decorators across backend/app/api/v1/endpoints/*.py: total=105
+  admin.py: 17
+  analytics.py: 12
+  auth.py: 5
   campaigns.py: 3
-  crm.py: 20
-  decision_support.py: 4
+  crm.py: 44
+  datasets.py: 3
+  decision_support.py: 10
+  ml.py: 11
 
-=== 2. DECISION SUPPORT RULES, GROSS MARGIN & USER_QUESTION FALLBACK ===
---- A. PROVISIONAL_THRESHOLDS (decision_support_service.py:51-69) ---
-backend/app/services/decision_support_service.py:51: RULE_SET_VERSION = "1.0.0-provisional"
-backend/app/services/decision_support_service.py:52: 
-backend/app/services/decision_support_service.py:53: # Provisional business thresholds (explicitly marked as provisional, dynamically populated with active dataset bounds)
-backend/app/services/decision_support_service.py:54: PROVISIONAL_THRESHOLDS = {
-backend/app/services/decision_support_service.py:55:     "rule_set_version": RULE_SET_VERSION,
-backend/app/services/decision_support_service.py:56:     "is_provisional": True,
-backend/app/services/decision_support_service.py:57:     "portfolio_blended_roas_benchmark": None,
-backend/app/services/decision_support_service.py:58:     "strong_roas_threshold": 2.60,
-backend/app/services/decision_support_service.py:59:     "minimum_acceptable_roas": 1.80,
-backend/app/services/decision_support_service.py:60:     "minimum_weekly_conversions": 1.0,
-backend/app/services/decision_support_service.py:61:     "maximum_acceptable_cpa": 240.0,
-backend/app/services/decision_support_service.py:62:     "global_historical_spend_min": None,
-backend/app/services/decision_support_service.py:63:     "global_historical_spend_max": None,
-backend/app/services/decision_support_service.py:64:     "governance_note": (
-backend/app/services/decision_support_service.py:65:         "Các ngưỡng phân loại quy tắc (RECOMMEND >= 2.60x, MAINTAIN >= 2.00x, ADJUST >= 1.60x, CPA <= $240) "
-backend/app/services/decision_support_service.py:66:         "là ngưỡng tham chiếu tạm thời (provisional); các chỉ số thực nghiệm của danh mục (Blended ROAS, dải Spend, "
-backend/app/services/decision_support_service.py:67:         "chênh lệch Retargeting và Creative) được truy xuất động trực tiếp từ dataset đang active."
-backend/app/services/decision_support_service.py:68:     ),
-backend/app/services/decision_support_service.py:69: }
+=== 2. FRONTEND TYPECHECK, BUILD & 4 OFFLINE TEST SUITES ===
 
---- B. _compute_break_even_analysis (missing gross_margin_pct handling) ---
-backend/app/services/decision_support_service.py:253: def _compute_break_even_analysis(
-backend/app/services/decision_support_service.py:254:     *,
-backend/app/services/decision_support_service.py:255:     predicted_roas: float,
-backend/app/services/decision_support_service.py:256:     historical_blended_roas: float | None,
-backend/app/services/decision_support_service.py:257:     gross_margin_pct: float | None = None,
-backend/app/services/decision_support_service.py:258:     custom_break_even_roas: float | None = None,
-backend/app/services/decision_support_service.py:259: ) -> dict[str, Any]:
-backend/app/services/decision_support_service.py:260:     """Compute optional user-assumed Break-Even ROAS analysis.
-backend/app/services/decision_support_service.py:261: 
-backend/app/services/decision_support_service.py:262:     Never invents a default break-even ROAS when neither gross_margin_pct nor custom_break_even_roas is provided.
-backend/app/services/decision_support_service.py:263:     """
-backend/app/services/decision_support_service.py:264:     if custom_break_even_roas is not None and custom_break_even_roas > 0:
-backend/app/services/decision_support_service.py:265:         be_roas = round(float(custom_break_even_roas), 4)
-backend/app/services/decision_support_service.py:266:         source = "USER_PROVIDED_CUSTOM_BREAK_EVEN_ROAS"
-backend/app/services/decision_support_service.py:267:         implied_margin = round(100.0 / be_roas, 2) if be_roas >= 1.0 else None
-backend/app/services/decision_support_service.py:268:     elif gross_margin_pct is not None and 0 < gross_margin_pct <= 100:
-backend/app/services/decision_support_service.py:269:         be_roas = round(100.0 / float(gross_margin_pct), 4)
-backend/app/services/decision_support_service.py:270:         source = "USER_PROVIDED_GROSS_MARGIN_PCT"
-backend/app/services/decision_support_service.py:271:         implied_margin = round(float(gross_margin_pct), 2)
-backend/app/services/decision_support_service.py:272:     else:
-backend/app/services/decision_support_service.py:273:         return {
-backend/app/services/decision_support_service.py:274:             "break_even_configured": False,
-backend/app/services/decision_support_service.py:275:             "is_user_assumption": False,
-backend/app/services/decision_support_service.py:276:             "business_assumption_required": True,
-backend/app/services/decision_support_service.py:277:             "business_assumption_required_message": (
-backend/app/services/decision_support_service.py:278:                 "Cần cấu hình giả định kinh doanh (gross_margin_pct hoặc custom_break_even_roas) để đánh giá "
-backend/app/services/decision_support_service.py:279:                 "điểm hòa vốn; hệ thống không tự đưa ra khuyến nghị lợi nhuận chắc chắn khi thiếu thông số này."
-backend/app/services/decision_support_service.py:280:             ),
-backend/app/services/decision_support_service.py:281:             "profitability_verdict": "ASSUMPTION_REQUIRED_NO_CERTAIN_PROFIT_CLAIM",
-backend/app/services/decision_support_service.py:282:             "source": "NOT_PROVIDED",
-backend/app/services/decision_support_service.py:283:             "gross_margin_pct_input": None,
-backend/app/services/decision_support_service.py:284:             "break_even_roas": None,
-backend/app/services/decision_support_service.py:285:             "predicted_roas_vs_break_even_delta": None,
-backend/app/services/decision_support_service.py:286:             "historical_roas_vs_break_even_delta": None,
-backend/app/services/decision_support_service.py:287:             "meets_break_even": None,
-backend/app/services/decision_support_service.py:288:             "exceedance_probability_provided": False,
-backend/app/services/decision_support_service.py:289:             "exceedance_probability": None,
-backend/app/services/decision_support_service.py:290:             "probability_of_meeting_target": None,
-backend/app/services/decision_support_service.py:291:             "calibration_verified_for_probability": False,
-backend/app/services/decision_support_service.py:292:             "note": (
-backend/app/services/decision_support_service.py:293:                 "Hệ thống không tự áp đặt Break-Even ROAS mặc định khi chưa có thông số biên lợi nhuận gộp "
-backend/app/services/decision_support_service.py:294:                 "(gross_margin_pct) hoặc ngưỡng hòa vốn (custom_break_even_roas) hợp lệ từ người dùng."
-backend/app/services/decision_support_service.py:295:             ),
-backend/app/services/decision_support_service.py:296:         }
-backend/app/services/decision_support_service.py:297: 
-backend/app/services/decision_support_service.py:298:     pred_delta = round(float(predicted_roas) - be_roas, 4)
-backend/app/services/decision_support_service.py:299:     hist_delta = (
-backend/app/services/decision_support_service.py:300:         round(float(historical_blended_roas) - be_roas, 4)
-backend/app/services/decision_support_service.py:301:         if historical_blended_roas is not None
-backend/app/services/decision_support_service.py:302:         else None
-backend/app/services/decision_support_service.py:303:     )
-backend/app/services/decision_support_service.py:304:     meets = bool(predicted_roas >= be_roas)
-backend/app/services/decision_support_service.py:305:     return {
-backend/app/services/decision_support_service.py:306:         "break_even_configured": True,
-backend/app/services/decision_support_service.py:307:         "is_user_assumption": True,
-backend/app/services/decision_support_service.py:308:         "business_assumption_required": False,
-backend/app/services/decision_support_service.py:309:         "business_assumption_required_message": None,
-backend/app/services/decision_support_service.py:310:         "profitability_verdict": (
-backend/app/services/decision_support_service.py:311:             "MEETS_USER_ASSUMED_BREAK_EVEN_POINT_ESTIMATE_ONLY"
-backend/app/services/decision_support_service.py:312:             if meets
-backend/app/services/decision_support_service.py:313:             else "BELOW_USER_ASSUMED_BREAK_EVEN_POINT_ESTIMATE"
-backend/app/services/decision_support_service.py:314:         ),
-backend/app/services/decision_support_service.py:315:         "source": source,
-backend/app/services/decision_support_service.py:316:         "formula": "Break_Even_ROAS = 100 / Gross_Margin_Pct",
-backend/app/services/decision_support_service.py:317:         "gross_margin_pct_input": implied_margin,
-backend/app/services/decision_support_service.py:318:         "break_even_roas": be_roas,
-backend/app/services/decision_support_service.py:319:         "predicted_roas_vs_break_even_delta": pred_delta,
-backend/app/services/decision_support_service.py:320:         "historical_roas_vs_break_even_delta": hist_delta,
-backend/app/services/decision_support_service.py:321:         "meets_break_even": meets,
-backend/app/services/decision_support_service.py:322:         "exceedance_probability_provided": False,
-backend/app/services/decision_support_service.py:323:         "exceedance_probability": None,
+--- tsc + vite build (EXIT=0) ---
+> marketing-intelligence-platform-frontend@1.0.0 build
+> tsc -b && vite build
 
---- C. Rule thresholds DEC-R-003A..DEC-R-004 & final_status (lines 427-516) ---
-backend/app/services/decision_support_service.py:427:     if predicted_roas >= PROVISIONAL_THRESHOLDS["strong_roas_threshold"] and predicted_conversions >= 1.2:
-backend/app/services/decision_support_service.py:428:         matched_rules.append(
-backend/app/services/decision_support_service.py:429:             {
-backend/app/services/decision_support_service.py:430:                 "rule_id": "DEC-R-003A",
-backend/app/services/decision_support_service.py:431:                 "name": "High-Efficiency ROAS & Conversion Benchmark",
-backend/app/services/decision_support_service.py:432:                 "outcome": "RECOMMEND",
-backend/app/services/decision_support_service.py:433:             }
-backend/app/services/decision_support_service.py:434:         )
-backend/app/services/decision_support_service.py:435:         reasons.append(
-backend/app/services/decision_support_service.py:436:             f"ROAS dự đoán ({predicted_roas:.2f}x) vượt ngưỡng hiệu quả cao ({PROVISIONAL_THRESHOLDS['strong_roas_threshold']:.2f}x) "
-backend/app/services/decision_support_service.py:437:             f"và lượt chuyển đổi kỳ vọng đạt {predicted_conversions:.2f}/tuần."
-backend/app/services/decision_support_service.py:438:         )
-backend/app/services/decision_support_service.py:439:     elif predicted_roas >= 2.00 and predicted_conversions >= 0.8:
-backend/app/services/decision_support_service.py:440:         matched_rules.append(
-backend/app/services/decision_support_service.py:441:             {
-backend/app/services/decision_support_service.py:442:                 "rule_id": "DEC-R-003B",
-backend/app/services/decision_support_service.py:443:                 "name": "Acceptable Portfolio Performance",
-backend/app/services/decision_support_service.py:444:                 "outcome": "MAINTAIN",
-backend/app/services/decision_support_service.py:445:             }
-backend/app/services/decision_support_service.py:446:         )
-backend/app/services/decision_support_service.py:447:         reasons.append(
-backend/app/services/decision_support_service.py:448:             f"ROAS dự đoán ({predicted_roas:.2f}x) và chuyển đổi ({predicted_conversions:.2f}/tuần) nằm trong ngưỡng duy trì ổn định."
-backend/app/services/decision_support_service.py:449:         )
-backend/app/services/decision_support_service.py:450:     elif predicted_roas >= 1.60:
-backend/app/services/decision_support_service.py:451:         matched_rules.append(
-backend/app/services/decision_support_service.py:452:             {
-backend/app/services/decision_support_service.py:453:                 "rule_id": "DEC-R-003C",
-backend/app/services/decision_support_service.py:454:                 "name": "Below Portfolio Benchmark ROAS",
-backend/app/services/decision_support_service.py:455:                 "outcome": "ADJUST",
-backend/app/services/decision_support_service.py:456:             }
-backend/app/services/decision_support_service.py:457:         )
-backend/app/services/decision_support_service.py:458:         reasons.append(
-backend/app/services/decision_support_service.py:459:             f"ROAS dự đoán ({predicted_roas:.2f}x) thấp hơn mức Blended ROAS trung bình toàn portfolio ({portfolio_roas_ref:.2f}x)."
-backend/app/services/decision_support_service.py:460:         )
-backend/app/services/decision_support_service.py:461:     else:
-backend/app/services/decision_support_service.py:462:         matched_rules.append(
-backend/app/services/decision_support_service.py:463:             {
-backend/app/services/decision_support_service.py:464:                 "rule_id": "DEC-R-003D",
-backend/app/services/decision_support_service.py:465:                 "name": "Low Efficiency / High Cost Risk",
-backend/app/services/decision_support_service.py:466:                 "outcome": "CAUTION",
-backend/app/services/decision_support_service.py:467:             }
-backend/app/services/decision_support_service.py:468:         )
-backend/app/services/decision_support_service.py:469:         reasons.append(
-backend/app/services/decision_support_service.py:470:             f"ROAS dự đoán thấp ({predicted_roas:.2f}x) dẫn đến nguy cơ kém hiệu quả chi phí."
-backend/app/services/decision_support_service.py:471:         )
-backend/app/services/decision_support_service.py:472: 
-backend/app/services/decision_support_service.py:473:     if derived_cpa is not None and derived_cpa > PROVISIONAL_THRESHOLDS["maximum_acceptable_cpa"]:
-backend/app/services/decision_support_service.py:474:         matched_rules.append(
-backend/app/services/decision_support_service.py:475:             {
-backend/app/services/decision_support_service.py:476:                 "rule_id": "DEC-R-003E",
-backend/app/services/decision_support_service.py:477:                 "name": "High CPA Guardrail",
-backend/app/services/decision_support_service.py:478:                 "outcome": "ADJUST",
-backend/app/services/decision_support_service.py:479:             }
-backend/app/services/decision_support_service.py:480:         )
-backend/app/services/decision_support_service.py:481:         reasons.append(
-backend/app/services/decision_support_service.py:482:             f"CPA ước tính (${derived_cpa:.2f}) cao hơn ngưỡng kiểm soát tạm thời (${PROVISIONAL_THRESHOLDS['maximum_acceptable_cpa']:.2f})."
-backend/app/services/decision_support_service.py:483:         )
-backend/app/services/decision_support_service.py:484: 
-backend/app/services/decision_support_service.py:485:     break_even_info = _compute_break_even_analysis(
-backend/app/services/decision_support_service.py:486:         predicted_roas=predicted_roas,
-backend/app/services/decision_support_service.py:487:         historical_blended_roas=historical_blended_roas,
-backend/app/services/decision_support_service.py:488:         gross_margin_pct=gross_margin_pct,
-backend/app/services/decision_support_service.py:489:         custom_break_even_roas=custom_break_even_roas,
-backend/app/services/decision_support_service.py:490:     )
-backend/app/services/decision_support_service.py:491:     if break_even_info["break_even_configured"] and not break_even_info["meets_break_even"]:
-backend/app/services/decision_support_service.py:492:         matched_rules.append(
-backend/app/services/decision_support_service.py:493:             {
-backend/app/services/decision_support_service.py:494:                 "rule_id": "DEC-R-004",
-backend/app/services/decision_support_service.py:495:                 "name": "User Assumed Break-Even ROAS Gate",
-backend/app/services/decision_support_service.py:496:                 "outcome": "CAUTION",
-backend/app/services/decision_support_service.py:497:             }
-backend/app/services/decision_support_service.py:498:         )
-backend/app/services/decision_support_service.py:499:         reasons.append(
-backend/app/services/decision_support_service.py:500:             f"ROAS dự đoán ({predicted_roas:.2f}x) thấp hơn ngưỡng Break-Even ROAS giả định của người dùng "
-backend/app/services/decision_support_service.py:501:             f"({break_even_info['break_even_roas']:.2f}x)."
-backend/app/services/decision_support_service.py:502:         )
-backend/app/services/decision_support_service.py:503:         warnings.append(
-backend/app/services/decision_support_service.py:504:             f"BELOW_USER_BREAK_EVEN_ROAS: Kịch bản chưa đạt điểm hòa vốn giả định ({break_even_info['break_even_roas']:.2f}x)."
-backend/app/services/decision_support_service.py:505:         )
-backend/app/services/decision_support_service.py:506: 
-backend/app/services/decision_support_service.py:507:     # Determine final deterministic status by priority
-backend/app/services/decision_support_service.py:508:     outcomes = [r["outcome"] for r in matched_rules]
-backend/app/services/decision_support_service.py:509:     if "CAUTION" in outcomes:
-backend/app/services/decision_support_service.py:510:         final_status = "CAUTION"
-backend/app/services/decision_support_service.py:511:     elif "ADJUST" in outcomes:
-backend/app/services/decision_support_service.py:512:         final_status = "ADJUST"
-backend/app/services/decision_support_service.py:513:     elif "RECOMMEND" in outcomes:
-backend/app/services/decision_support_service.py:514:         final_status = "RECOMMEND"
-backend/app/services/decision_support_service.py:515:     else:
-backend/app/services/decision_support_service.py:516:         final_status = "MAINTAIN"
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 144 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                                      [39m[1m[2m  1.50 kB[22m[1m[22m[2m │ gzip:   0.79 kB[22m
+[2mdist/[22m[35massets/index-8iCi_l3D.css                       [39m[1m[2m111.08 kB[22m[1m[22m[2m │ gzip:  18.78 kB[22m
+[2mdist/[22m[36massets/NotFoundPage-BRSfgZgA.js                 [39m[1m[2m  0.11 kB[22m[1m[22m[2m │ gzip:   0.12 kB[22m
+[2mdist/[22m[36massets/analytics-CMjm7hRz.js                    [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[2mdist/[22m[36massets/FilterBar-FAFxT9JT.js                    [39m[1m[2m  0.57 kB[22m[1m[22m[2m │ gzip:   0.30 kB[22m
+[2mdist/[22m[36massets/ConfirmDialog-C9KrDYPz.js                [39m[1m[2m  0.67 kB[22m[1m[22m[2m │ gzip:   0.43 kB[22m
+[2mdist/[22m[36massets/Modal-7N_oAXig.js                        [39m[1m[2m  1.25 kB[22m[1m[22m[2m │ gzip:   0.64 kB[22m
+[2mdist/[22m[36massets/CrmPage-Cs-WiGqJ.js                      [39m[1m[2m  2.57 kB[22m[1m[22m[2m │ gzip:   1.41 kB[22m
+[2mdist/[22m[36massets/contactInquiryService-8FwHXyJi.js        [39m[1m[2m  3.18 kB[22m[1m[22m[2m │ gzip:   1.55 kB[22m
+[2mdist/[22m[36massets/mlService-DKFw6AOs.js                    [39m[1m[2m  4.63 kB[22m[1m[22m[2m │ gzip:   2.05 kB[22m
+[2mdist/[22m[36massets/aboutContent-Bv4E3OVZ.js                 [39m[1m[2m  4.78 kB[22m[1m[22m[2m │ gzip:   2.33 kB[22m
+[2mdist/[22m[36massets/InternalLoginPage-CsPl3PK8.js            [39m[1m[2m  5.25 kB[22m[1m[22m[2m │ gzip:   2.47 kB[22m
+[2mdist/[22m[36massets/ConsultationsPage-Bo98SKQM.js            [39m[1m[2m  5.28 kB[22m[1m[22m[2m │ gzip:   2.40 kB[22m
+[2mdist/[22m[36massets/AnonymousLeadFunnelPage-Cd10Z3Po.js      [39m[1m[2m  5.59 kB[22m[1m[22m[2m │ gzip:   2.29 kB[22m
+[2mdist/[22m[36massets/CampaignPerformancePage-lCWodmd5.js      [39m[1m[2m  6.21 kB[22m[1m[22m[2m │ gzip:   2.33 kB[22m
+[2mdist/[22m[36massets/MlBenchmarksDiagnosticsPage-CUhzdqqK.js  [39m[1m[2m  6.57 kB[22m[1m[22m[2m │ gzip:   2.72 kB[22m
+[2mdist/[22m[36massets/ContactsDirectoryPage-HzNQAOA9.js        [39m[1m[2m  7.21 kB[22m[1m[22m[2m │ gzip:   2.90 kB[22m
+[2mdist/[22m[36massets/ServicesPage-BfUvXK0R.js                 [39m[1m[2m  7.34 kB[22m[1m[22m[2m │ gzip:   2.98 kB[22m
+[2mdist/[22m[36massets/MlExplainabilityPage-BHuF88sX.js         [39m[1m[2m  7.93 kB[22m[1m[22m[2m │ gzip:   3.01 kB[22m
+[2mdist/[22m[36massets/MlIntelligencePage-Dw9EvDdb.js           [39m[1m[2m  8.25 kB[22m[1m[22m[2m │ gzip:   2.99 kB[22m
+[2mdist/[22m[36massets/ServiceDetailPage-Ds2no-uS.js            [39m[1m[2m  8.61 kB[22m[1m[22m[2m │ gzip:   3.35 kB[22m
+[2mdist/[22m[36massets/adminService-_x3sbbvC.js                 [39m[1m[2m  8.64 kB[22m[1m[22m[2m │ gzip:   2.67 kB[22m
+[2mdist/[22m[36massets/AccountsListPage-DxstTTgv.js             [39m[1m[2m  8.76 kB[22m[1m[22m[2m │ gzip:   3.20 kB[22m
+[2mdist/[22m[36massets/AboutPage-Dk19YsHj.js                    [39m[1m[2m  8.81 kB[22m[1m[22m[2m │ gzip:   3.29 kB[22m
+[2mdist/[22m[36massets/analyticsService-DFWFyk-w.js             [39m[1m[2m  8.81 kB[22m[1m[22m[2m │ gzip:   2.92 kB[22m
+[2mdist/[22m[36massets/ContactInquiriesPage-DCFalyV0.js         [39m[1m[2m  8.95 kB[22m[1m[22m[2m │ gzip:   3.48 kB[22m
+[2mdist/[22m[36massets/AdminAuditLogsPage-Co4TsTWv.js           [39m[1m[2m  9.25 kB[22m[1m[22m[2m │ gzip:   3.43 kB[22m
+[2mdist/[22m[36massets/AdminPage-CuGYNidf.js                    [39m[1m[2m  9.97 kB[22m[1m[22m[2m │ gzip:   2.18 kB[22m
+[2mdist/[22m[36massets/DecisionEvaluatePage-wC33Br8y.js         [39m[1m[2m 10.47 kB[22m[1m[22m[2m │ gzip:   3.35 kB[22m
+[2mdist/[22m[36massets/AccountDetailPage-DtrSN_cq.js            [39m[1m[2m 11.01 kB[22m[1m[22m[2m │ gzip:   3.70 kB[22m
+[2mdist/[22m[36massets/LeadDetailPage-CzQ2cxbM.js               [39m[1m[2m 11.69 kB[22m[1m[22m[2m │ gzip:   3.93 kB[22m
+[2mdist/[22m[36massets/AnalyticsPage-Ch50LjjK.js                [39m[1m[2m 11.97 kB[22m[1m[22m[2m │ gzip:   3.68 kB[22m
+[2mdist/[22m[36massets/LeadsListPage-m__4Q_Es.js                [39m[1m[2m 12.64 kB[22m[1m[22m[2m │ gzip:   4.16 kB[22m
+[2mdist/[22m[36massets/FollowUpsPage-ByOK1ONI.js                [39m[1m[2m 13.26 kB[22m[1m[22m[2m │ gzip:   4.63 kB[22m
+[2mdist/[22m[36massets/DecisionAdvisorPage-CoKNqCKg.js          [39m[1m[2m 13.62 kB[22m[1m[22m[2m │ gzip:   4.35 kB[22m
+[2mdist/[22m[36massets/AppointmentsPage-CFf2xkFc.js             [39m[1m[2m 13.77 kB[22m[1m[22m[2m │ gzip:   4.64 kB[22m
+[2mdist/[22m[36massets/ProjectsPage-B4SbFtFf.js                 [39m[1m[2m 13.84 kB[22m[1m[22m[2m │ gzip:   4.30 kB[22m
+[2mdist/[22m[36massets/ScenarioComparePage-NSBW8cvy.js          [39m[1m[2m 14.65 kB[22m[1m[22m[2m │ gzip:   4.33 kB[22m
+[2mdist/[22m[36massets/MlPredictionPage-D39QdbVe.js             [39m[1m[2m 14.90 kB[22m[1m[22m[2m │ gzip:   4.84 kB[22m
+[2mdist/[22m[36massets/ContactPage-B77aA4p3.js                  [39m[1m[2m 15.57 kB[22m[1m[22m[2m │ gzip:   4.96 kB[22m
+[2mdist/[22m[36massets/DecisionSupportPage-DlguGp5T.js          [39m[1m[2m 16.81 kB[22m[1m[22m[2m │ gzip:   5.36 kB[22m
+[2mdist/[22m[36massets/InsightsPage-DjgZV5Qs.js                 [39m[1m[2m 18.09 kB[22m[1m[22m[2m │ gzip:   6.93 kB[22m
+[2mdist/[22m[36massets/DatasetsPage-GrfWmb_H.js                 [39m[1m[2m 18.30 kB[22m[1m[22m[2m │ gzip:   6.00 kB[22m
+[2mdist/[22m[36massets/CrmEntityModals-Bqx7uVkb.js              [39m[1m[2m 23.61 kB[22m[1m[22m[2m │ gzip:   5.35 kB[22m
+[2mdist/[22m[36massets/WhatIfExplorerPage-DV4mb_cK.js           [39m[1m[2m 24.55 kB[22m[1m[22m[2m │ gzip:   6.95 kB[22m
+[2mdist/[22m[36massets/ConsultationPage-D4zKnZni.js             [39m[1m[2m 25.46 kB[22m[1m[22m[2m │ gzip:   7.87 kB[22m
+[2mdist/[22m[36massets/AdminRolesPermissionsPage-R8zjekDb.js    [39m[1m[2m 30.59 kB[22m[1m[22m[2m │ gzip:   8.37 kB[22m
+[2mdist/[22m[36massets/AdminEmployeesPage-BCKBRAgC.js           [39m[1m[2m 31.17 kB[22m[1m[22m[2m │ gzip:   8.19 kB[22m
+[2mdist/[22m[36massets/DashboardPage-Dz5qWgSV.js                [39m[1m[2m 32.73 kB[22m[1m[22m[2m │ gzip:   9.51 kB[22m
+[2mdist/[22m[36massets/AdminUsersPage-CxGrXETZ.js               [39m[1m[2m 32.75 kB[22m[1m[22m[2m │ gzip:   8.85 kB[22m
+[2mdist/[22m[36massets/decisionSupportService-IlnzJGt6.js       [39m[1m[2m 35.54 kB[22m[1m[22m[2m │ gzip:   8.82 kB[22m
+[2mdist/[22m[36massets/LeadWorkflowPanels-BMh3Q4uU.js           [39m[1m[2m 49.07 kB[22m[1m[22m[2m │ gzip:  12.19 kB[22m
+[2mdist/[22m[36massets/adminSimulationCoordinator-CwR8XIMB.js   [39m[1m[2m 52.45 kB[22m[1m[22m[2m │ gzip:  14.27 kB[22m
+[2mdist/[22m[36massets/index-awmUP8zd.js                        [39m[1m[2m369.87 kB[22m[1m[22m[2m │ gzip: 109.36 kB[22m
+[32m✓ built in 7.38s[39m
 
---- D. generate_advisor_explanation fallback & user_question (lines 1711-1785) ---
-backend/app/services/decision_support_service.py:1711: def generate_advisor_explanation(
-backend/app/services/decision_support_service.py:1712:     req: DecisionExplanationRequest,
-backend/app/services/decision_support_service.py:1713:     db: Session | None = None,
-backend/app/services/decision_support_service.py:1714: ) -> dict[str, Any]:
-backend/app/services/decision_support_service.py:1715:     """Generate structured explanation for a validated What-If & Decision Engine result.
-backend/app/services/decision_support_service.py:1716: 
-backend/app/services/decision_support_service.py:1717:     Calls Gemini API if GEMINI_API_KEY is configured and reachable; otherwise safely returns
-backend/app/services/decision_support_service.py:1718:     a deterministic, evidence-bound structured explanation without failing the workflow.
-backend/app/services/decision_support_service.py:1719:     """
-backend/app/services/decision_support_service.py:1720:     assert_owned_database(db)
-backend/app/services/decision_support_service.py:1721:     what_if = run_what_if_scenario(req.scenario_request, db=db)
-backend/app/services/decision_support_service.py:1722:     decision = what_if["decision_engine"]
-backend/app/services/decision_support_service.py:1723:     ml_pred = what_if["ml_prediction"]
-backend/app/services/decision_support_service.py:1724:     hist = what_if["historical_observed_baseline"]
-backend/app/services/decision_support_service.py:1725:     inputs = what_if["scenario_inputs"]
-backend/app/services/decision_support_service.py:1726: 
-backend/app/services/decision_support_service.py:1727:     # Deterministic structured explanation (always valid, authoritative fallback & baseline)
-backend/app/services/decision_support_service.py:1728:     structured_explanation = {
-backend/app/services/decision_support_service.py:1729:         "title": (
-backend/app/services/decision_support_service.py:1730:             f"Đánh giá kịch bản {what_if['scenario_name']} ({inputs['funnel']} / {inputs['retargeting']} / "
-backend/app/services/decision_support_service.py:1731:             f"{inputs['audience']} / Creative {inputs['creative']}) — Trạng thái: {decision['status']}"
-backend/app/services/decision_support_service.py:1732:         ),
-backend/app/services/decision_support_service.py:1733:         "summary": (
-backend/app/services/decision_support_service.py:1734:             f"Với mức ngân sách dự kiến ${inputs['spend']:.2f}/tuần, mô hình ML (v{ml_pred['model_version']}) ước tính "
-backend/app/services/decision_support_service.py:1735:             f"ROAS đạt {ml_pred['predicted_roas']:.2f}x và {ml_pred['predicted_conversions']:.2f} lượt chuyển đổi/tuần "
-backend/app/services/decision_support_service.py:1736:             f"(Doanh thu dẫn xuất ước tính: ${ml_pred['derived_revenue']:.2f}). Decision Engine xếp loại kịch bản ở mức "
-backend/app/services/decision_support_service.py:1737:             f"'{decision['status']}' (bộ quy tắc {decision['rule_set_version']})."
-backend/app/services/decision_support_service.py:1738:         ),
-backend/app/services/decision_support_service.py:1739:         "analysis": (
-backend/app/services/decision_support_service.py:1740:             f"So với mức trung bình lịch sử của cấu hình {hist.get('campaign_id') or 'tương ứng'} "
-backend/app/services/decision_support_service.py:1741:             f"(Spend trung bình ${hist['spend_mean']:.2f}/tuần, Blended ROAS {hist['historical_blended_roas']:.2f}x, "
-backend/app/services/decision_support_service.py:1742:             f"dải quan sát [${hist['spend_min']:.2f}, ${hist['spend_max']:.2f}]), kịch bản hiện tại có trạng thái dữ liệu "
-backend/app/services/decision_support_service.py:1743:             f"'{what_if['readiness_status']}'. Phép tính tham chiếu lịch sử (Spend × ROAS_ref) cho kết quả "
-backend/app/services/decision_support_service.py:1744:             f"${what_if['simulated_reference_math']['simulated_revenue']:.2f}, được tách biệt rõ với dự báo ML "
-backend/app/services/decision_support_service.py:1745:             f"(${ml_pred['derived_revenue']:.2f})."
-backend/app/services/decision_support_service.py:1746:         ),
-backend/app/services/decision_support_service.py:1747:         "reasons": decision["reasons"],
-backend/app/services/decision_support_service.py:1748:         "actions": decision["recommended_actions"],
-backend/app/services/decision_support_service.py:1749:         "risks": what_if["warnings"]
-backend/app/services/decision_support_service.py:1750:         if what_if["warnings"]
-backend/app/services/decision_support_service.py:1751:         else [
-backend/app/services/decision_support_service.py:1752:             "Biến động ngẫu nhiên theo tuần của chiến dịch quảng cáo (Holdout RMSE của ROAS ~ "
-backend/app/services/decision_support_service.py:1753:             f"{ml_pred['roas_holdout_rmse']}x, Conversions ~ {ml_pred['conversions_holdout_rmse']})."
-backend/app/services/decision_support_service.py:1754:         ],
-backend/app/services/decision_support_service.py:1755:         "limitations": what_if["limitations"],
-backend/app/services/decision_support_service.py:1756:     }
-backend/app/services/decision_support_service.py:1757: 
-backend/app/services/decision_support_service.py:1758:     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-backend/app/services/decision_support_service.py:1759:     gemini_status = "UNAVAILABLE_FALLBACK_USED"
-backend/app/services/decision_support_service.py:1760:     provider_note = (
-backend/app/services/decision_support_service.py:1761:         "GEMINI_API_KEY chưa được cấu hình trong môi trường; hệ thống sử dụng bộ giải thích có cấu trúc tất định "
-backend/app/services/decision_support_service.py:1762:         "từ Backend để đảm bảo hoạt động liên tục và giữ nguyên 100% tính chính xác của số liệu."
-backend/app/services/decision_support_service.py:1763:     )
-backend/app/services/decision_support_service.py:1764: 
-backend/app/services/decision_support_service.py:1765:     if api_key:
-backend/app/services/decision_support_service.py:1766:         sanitized_question = None
-backend/app/services/decision_support_service.py:1767:         if req.user_question:
-backend/app/services/decision_support_service.py:1768:             sanitized_question = "".join(
-backend/app/services/decision_support_service.py:1769:                 ch for ch in req.user_question.strip()[:500] if ch.isprintable()
-backend/app/services/decision_support_service.py:1770:             )
-backend/app/services/decision_support_service.py:1771: 
-backend/app/services/decision_support_service.py:1772:         prompt_payload = {
-backend/app/services/decision_support_service.py:1773:             "instruction": (
-backend/app/services/decision_support_service.py:1774:                 "Bạn là Gemini Marketing Advisor. Chỉ giải thích kết quả đã được Backend kiểm chứng dưới đây bằng tiếng Việt "
-backend/app/services/decision_support_service.py:1775:                 "theo đúng JSON schema {title, summary, analysis, reasons, actions, risks, limitations}. "
-backend/app/services/decision_support_service.py:1776:                 "Tuyệt đối không thay đổi bất kỳ con số KPI, dự đoán ML hay trạng thái Decision Engine nào."
-backend/app/services/decision_support_service.py:1777:             ),
-backend/app/services/decision_support_service.py:1778:             "user_question": sanitized_question,
-backend/app/services/decision_support_service.py:1779:             "scenario_inputs": inputs,
-backend/app/services/decision_support_service.py:1780:             "ml_prediction": ml_pred,
-backend/app/services/decision_support_service.py:1781:             "decision_engine_status": decision["status"],
-backend/app/services/decision_support_service.py:1782:             "decision_reasons": decision["reasons"],
-backend/app/services/decision_support_service.py:1783:             "warnings": what_if["warnings"],
-backend/app/services/decision_support_service.py:1784:             "limitations": what_if["limitations"],
-backend/app/services/decision_support_service.py:1785:         }
-
-=== 3. SEARCH FOR REAL POSTGRESQL CONCURRENCY TEST LOGS ===
-Scanning C:\NTX-Ops ...
-  FILE: C:\NTX-Ops\BG01\bg01-drill-602be72274bee009b6ea322b7bf5006a.jsonl
-    modified=2026-12-20T20:31:19 | size=2191 bytes | lines=10
-    stages=['start', 'created', 'created', 'created', 'created', 'created', 'created', 'setup-ready', 'seeded', 'stopped-preserve']
-  FILE: C:\NTX-Ops\BG01\bg01-drill-853b3e7752432388b1402b1774344b2f.jsonl
-    modified=2026-12-20T20:39:44 | size=3036 bytes | lines=15
-    stages=['start', 'created', 'created', 'created', 'created', 'created', 'created', 'setup-ready', 'seeded', 'precheck-and-source', 'dumped-and-verified-toc', 'restored-and-granted', 'parity-and-negatives-pass', 'cleanup-confirmed', 'completed-pass']
-  FILE: C:\NTX-Ops\BG04\bg04-qa-0d66550f2c282da68bb40ae82c073234.jsonl
-    modified=2026-12-20T21:40:07 | size=1989 bytes | lines=10
-    stages=['start', 'created', 'created', 'created', 'created', 'setup-ready', 'migrated-and-seeded', 'api-acceptance-pass', 'cleanup-confirmed', 'completed-pass']
-  FILE: C:\NTX-Ops\BG04\bg04-qa-539e150b0a68d6f9f6da0ff9f6cf8ebd.jsonl
-    modified=2026-12-20T21:06:15 | size=1343 bytes | lines=6
-    stages=['start', 'created', 'created', 'created', 'created', 'stopped-preserve']
-  FILE: C:\NTX-Ops\BG04\bg04-qa-c4fd19158d5ca4799ea9b80a35f400c0.jsonl
-    modified=2026-12-20T21:25:48 | size=1842 bytes | lines=8
-    stages=['start', 'created', 'created', 'created', 'created', 'setup-ready', 'migrated-and-seeded', 'stopped-preserve']
-  FILE: C:\NTX-Ops\BG04\bg04-qa-ce694e83127a445afdd1818f23cc42a4.jsonl
-    modified=2026-12-20T21:14:42 | size=1611 bytes | lines=7
-    stages=['start', 'created', 'created', 'created', 'created', 'setup-ready', 'stopped-preserve']
-Scanning C:\Users\Asus\AppData\Local\Temp\NTX-076-Block2 ...
-  FILE: C:\Users\Asus\AppData\Local\Temp\NTX-076-Block2\ntx077-15e671179792b4501d5d8d90544a3dd8.jsonl
-    modified=2026-12-20T13:58:25 | size=988 bytes | lines=6
-    stages=['created', 'created', 'volume', 'created', 'created', 'stopped-preserve']
-  FILE: C:\Users\Asus\AppData\Local\Temp\NTX-076-Block2\ntx077-774f905d3b18e15d7942d169d3d466c3.jsonl
-    modified=2026-12-20T14:39:33 | size=4309 bytes | lines=29
-    stages=['created', 'created', 'volume', 'created', 'created', 'cluster', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'case', 'stopped-preserve']
-
-=== 4. OFFLINE FRONTEND TESTS & BUILD (VERBATIM STDOUT + EXIT CODES) ===
-
---- Auth Offline (7/7) ---
-CWD: C:\Users\Asus\Desktop\marketing-intelligence-platform\frontend
-CMD: node .\tests\ac02-u1-auth-offline.test.mjs
-EXIT_CODE: 0
-STDOUT:
+--- ac02-u1-auth-offline.test.mjs (EXIT=0) ---
 [PASS] U1-01-EPOCH-ACCOUNT-SWITCH-AND-STALE-CALLBACKS: Monotonic sessionEpoch discards stale GET/refresh/me callbacks across logout and account switch
 [PASS] U1-02-SINGLE-FLIGHT-REFRESH-AND-NO-MUTATION-REPLAY: Same-epoch concurrent GETs share one single-flight refresh; POST/PATCH/DELETE never auto-replay
 [PASS] U1-03-403-DEGRADED-AND-EXPIRED-STATES: Distinguishes 403 forbidden, 503/transient degraded (preserves Outlet & blocks calls), and confirmed 401 expired
@@ -320,12 +90,17 @@ STDOUT:
 [PASS] U1-07-AMBIGUOUS-REFRESH-THEN-ME-200-THEN-PROTECTED-401: Ambiguous refresh failure followed by /auth/me 200 and protected GET 401 keeps total /auth/refresh calls at 1
 
 AC02 Unit 1 Offline Summary: 7/7 passed, 0 failed.
+✔ tests\ac02-u1-auth-offline.test.mjs (285.048ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 301.4654
 
---- API Contracts Offline (6/6) ---
-CWD: C:\Users\Asus\Desktop\marketing-intelligence-platform\frontend
-CMD: node .\tests\ac02-u4-contracts-offline.test.mjs
-EXIT_CODE: 0
-STDOUT:
+--- ac02-u4-contracts-offline.test.mjs (EXIT=0) ---
 [PASS] U4-01-VALID-ZERO-NULL-EMPTY-PAGINATION: Preserves valid 0, nullable KPIs, empty collections, pagination, and lead needs data:null
 [PASS] U4-02-MISSING-KEYS-AND-UNEXPECTED-204: Rejects unexpected 204/empty (undefined), success:false, and missing required keys with INVALID_RESPONSE
 [PASS] U4-03-NULL-AND-MALFORMED-ROWS: Rejects null rows, malformed rows, and invalid consumed fields across CRM, Analytics, Datasets, and Registry
@@ -335,12 +110,17 @@ STDOUT:
 
 AC02 Wave 4A Offline Summary: 6/6 passed, 0 failed.
 Forbidden network fetch() calls observed: 0
+✔ tests\ac02-u4-contracts-offline.test.mjs (1211.4946ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1234.3642
 
---- ML Lag & Benchmarks Offline (6/6) ---
-CWD: C:\Users\Asus\Desktop\marketing-intelligence-platform\frontend
-CMD: node .\tests\ac02-ml-offline.test.mjs
-EXIT_CODE: 0
-STDOUT:
+--- ac02-ml-offline.test.mjs (EXIT=0) ---
 [PASS] T01-LAG-ALL6-INVALID: All 6 lag_inputs reject blank, whitespace, invalid strings, non-finite, negative, negative underflow, and signed-zero before transport
 [PASS] T02-LAG-VALID-ZERO-AND-UI-FORM: All 6 lag_inputs accept valid zero ('0', '0.0', 0) and MlPredictionPage blocks invalid manual lags before transport
 [PASS] T03-SPEND-NATIVE-VS-SYNTHETIC: Restore native <form> validation (no noValidate) and distinguish native browser constraints (0.001, 10.005) from synthetic/service checks
@@ -350,12 +130,17 @@ STDOUT:
 
 AC02 Offline Verification Summary: 6/6 test cases passed, 0 failed.
 Forbidden network fetch() calls observed: 0
+✔ tests\ac02-ml-offline.test.mjs (854.4505ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 896.4435
 
---- Admin Sim Offline (35/35) ---
-CWD: C:\Users\Asus\Desktop\marketing-intelligence-platform\frontend
-CMD: node .\tests\verify_phase3g3d.mjs
-EXIT_CODE: 0
-STDOUT:
+--- verify_phase3g3d.mjs (EXIT=0) ---
 [PASS] F01-1: TOCTOU race on User.createUser fails closed (403) with zero state mutation
 [PASS] F01-2: TOCTOU race on User.updateUser fails closed (403) with zero state mutation
 [PASS] F01-3: TOCTOU race on User.changeUserRole fails closed (403) with zero state mutation
@@ -395,90 +180,3 @@ STDOUT:
 === PHASE 3G.3D CROSS-WORKFLOW REMEDIATION SUMMARY ===
 Total test cases: 35 | Passed: 35 | Failed: 0
 Network fetch calls intercepted: 0
-
---- TypeScript Check ---
-CWD: C:\Users\Asus\Desktop\marketing-intelligence-platform\frontend
-CMD: cmd /c npx tsc --noEmit
-EXIT_CODE: 0
-
---- Vite Production Build ---
-CWD: C:\Users\Asus\Desktop\marketing-intelligence-platform\frontend
-CMD: cmd /c npm run build
-EXIT_CODE: 0
-STDOUT:
-
-> marketing-intelligence-platform-frontend@1.0.0 build
-> tsc -b && vite build
-
-[36mvite v5.4.21 [32mbuilding for production...[36m[39m
-transforming...
-[32m✓[39m 143 modules transformed.
-rendering chunks...
-computing gzip size...
-[2mdist/[22m[32mindex.html                                      [39m[1m[2m  1.48 kB[22m[1m[22m[2m │ gzip:   0.78 kB[22m
-[2mdist/[22m[35massets/index-B7lCyo2p.css                       [39m[1m[2m 98.87 kB[22m[1m[22m[2m │ gzip:  15.96 kB[22m
-[2mdist/[22m[36massets/NotFoundPage-Cm1jyIAe.js                 [39m[1m[2m  0.11 kB[22m[1m[22m[2m │ gzip:   0.12 kB[22m
-[2mdist/[22m[36massets/analytics-CMjm7hRz.js                    [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
-[2mdist/[22m[36massets/crm-BuCZvbAB.js                          [39m[1m[2m  0.52 kB[22m[1m[22m[2m │ gzip:   0.35 kB[22m
-[2mdist/[22m[36massets/FilterBar-DxX9gv3r.js                    [39m[1m[2m  0.57 kB[22m[1m[22m[2m │ gzip:   0.30 kB[22m
-[2mdist/[22m[36massets/ConfirmDialog-CVddUv9k.js                [39m[1m[2m  0.67 kB[22m[1m[22m[2m │ gzip:   0.43 kB[22m
-[2mdist/[22m[36massets/Modal-BzB-HFpz.js                        [39m[1m[2m  1.05 kB[22m[1m[22m[2m │ gzip:   0.54 kB[22m
-[2mdist/[22m[36massets/CrmPage-CMCbSLUQ.js                      [39m[1m[2m  2.57 kB[22m[1m[22m[2m │ gzip:   1.41 kB[22m
-[2mdist/[22m[36massets/contactInquiryService-BqOwl_29.js        [39m[1m[2m  3.18 kB[22m[1m[22m[2m │ gzip:   1.55 kB[22m
-[2mdist/[22m[36massets/mlService-BQ8t18b1.js                    [39m[1m[2m  4.62 kB[22m[1m[22m[2m │ gzip:   2.04 kB[22m
-[2mdist/[22m[36massets/aboutContent-BidrPUCy.js                 [39m[1m[2m  4.78 kB[22m[1m[22m[2m │ gzip:   2.33 kB[22m
-[2mdist/[22m[36massets/InternalLoginPage-DVHVGDAN.js            [39m[1m[2m  5.25 kB[22m[1m[22m[2m │ gzip:   2.47 kB[22m
-[2mdist/[22m[36massets/ConsultationsPage-DctnsH2r.js            [39m[1m[2m  5.35 kB[22m[1m[22m[2m │ gzip:   2.43 kB[22m
-[2mdist/[22m[36massets/AnonymousLeadFunnelPage-BIPjNIAi.js      [39m[1m[2m  5.59 kB[22m[1m[22m[2m │ gzip:   2.29 kB[22m
-[2mdist/[22m[36massets/CampaignPerformancePage-BGO0gtQl.js      [39m[1m[2m  6.21 kB[22m[1m[22m[2m │ gzip:   2.33 kB[22m
-[2mdist/[22m[36massets/ContactsDirectoryPage-C8Od5hLf.js        [39m[1m[2m  6.50 kB[22m[1m[22m[2m │ gzip:   2.70 kB[22m
-[2mdist/[22m[36massets/MlBenchmarksDiagnosticsPage-ovR8dMRy.js  [39m[1m[2m  6.62 kB[22m[1m[22m[2m │ gzip:   2.75 kB[22m
-[2mdist/[22m[36massets/MlExplainabilityPage-BMBYLTJI.js         [39m[1m[2m  7.93 kB[22m[1m[22m[2m │ gzip:   3.01 kB[22m
-[2mdist/[22m[36massets/ServicesPage-DllKV6wo.js                 [39m[1m[2m  7.95 kB[22m[1m[22m[2m │ gzip:   3.16 kB[22m
-[2mdist/[22m[36massets/MlIntelligencePage-CLianZfy.js           [39m[1m[2m  8.25 kB[22m[1m[22m[2m │ gzip:   2.99 kB[22m
-[2mdist/[22m[36massets/AccountsListPage-B2Ei2-xx.js             [39m[1m[2m  8.36 kB[22m[1m[22m[2m │ gzip:   3.04 kB[22m
-[2mdist/[22m[36massets/adminService-Drd844Ui.js                 [39m[1m[2m  8.64 kB[22m[1m[22m[2m │ gzip:   2.67 kB[22m
-[2mdist/[22m[36massets/analyticsService-B5F8FF-x.js             [39m[1m[2m  8.81 kB[22m[1m[22m[2m │ gzip:   2.92 kB[22m
-[2mdist/[22m[36massets/AboutPage-CLhJ2VVc.js                    [39m[1m[2m  8.91 kB[22m[1m[22m[2m │ gzip:   3.32 kB[22m
-[2mdist/[22m[36massets/ContactInquiriesPage-CpoRXklq.js         [39m[1m[2m  9.02 kB[22m[1m[22m[2m │ gzip:   3.51 kB[22m
-[2mdist/[22m[36massets/ServiceDetailPage-C32PTjvg.js            [39m[1m[2m  9.15 kB[22m[1m[22m[2m │ gzip:   3.47 kB[22m
-[2mdist/[22m[36massets/AdminAuditLogsPage-DyK-F1gF.js           [39m[1m[2m  9.25 kB[22m[1m[22m[2m │ gzip:   3.42 kB[22m
-[2mdist/[22m[36massets/AccountDetailPage-CbKnHIdb.js            [39m[1m[2m  9.43 kB[22m[1m[22m[2m │ gzip:   3.28 kB[22m
-[2mdist/[22m[36massets/LeadDetailPage-UITm8tr3.js               [39m[1m[2m  9.89 kB[22m[1m[22m[2m │ gzip:   3.53 kB[22m
-[2mdist/[22m[36massets/AdminPage-DT-eag6u.js                    [39m[1m[2m 10.10 kB[22m[1m[22m[2m │ gzip:   2.24 kB[22m
-[2mdist/[22m[36massets/DecisionEvaluatePage-C5MIIDoK.js         [39m[1m[2m 10.12 kB[22m[1m[22m[2m │ gzip:   3.13 kB[22m
-[2mdist/[22m[36massets/LeadsListPage-B9jo6Ecf.js                [39m[1m[2m 11.00 kB[22m[1m[22m[2m │ gzip:   3.61 kB[22m
-[2mdist/[22m[36massets/AnalyticsPage-KWfD54kD.js                [39m[1m[2m 11.97 kB[22m[1m[22m[2m │ gzip:   3.68 kB[22m
-[2mdist/[22m[36massets/ProjectsPage-DQwXCfSP.js                 [39m[1m[2m 12.67 kB[22m[1m[22m[2m │ gzip:   4.41 kB[22m
-[2mdist/[22m[36massets/DecisionAdvisorPage-CAFmI_-T.js          [39m[1m[2m 13.29 kB[22m[1m[22m[2m │ gzip:   4.11 kB[22m
-[2mdist/[22m[36massets/FollowUpsPage-B_6STa8x.js                [39m[1m[2m 13.33 kB[22m[1m[22m[2m │ gzip:   4.66 kB[22m
-[2mdist/[22m[36massets/AppointmentsPage-D-cWBlzI.js             [39m[1m[2m 13.84 kB[22m[1m[22m[2m │ gzip:   4.66 kB[22m
-[2mdist/[22m[36massets/crmService-DJyq3Ryy.js                   [39m[1m[2m 14.19 kB[22m[1m[22m[2m │ gzip:   3.32 kB[22m
-[2mdist/[22m[36massets/ScenarioComparePage-BwJagksK.js          [39m[1m[2m 14.30 kB[22m[1m[22m[2m │ gzip:   4.13 kB[22m
-[2mdist/[22m[36massets/MlPredictionPage-Cr4xKo5m.js             [39m[1m[2m 14.74 kB[22m[1m[22m[2m │ gzip:   4.74 kB[22m
-[2mdist/[22m[36massets/ContactPage-CiHaddev.js                  [39m[1m[2m 15.57 kB[22m[1m[22m[2m │ gzip:   4.96 kB[22m
-[2mdist/[22m[36massets/DecisionSupportPage-BxaLzJF3.js          [39m[1m[2m 16.81 kB[22m[1m[22m[2m │ gzip:   5.36 kB[22m
-[2mdist/[22m[36massets/InsightsPage-DAgwkQaM.js                 [39m[1m[2m 18.09 kB[22m[1m[22m[2m │ gzip:   6.93 kB[22m
-[2mdist/[22m[36massets/DatasetsPage-C8fGUGg1.js                 [39m[1m[2m 18.30 kB[22m[1m[22m[2m │ gzip:   6.00 kB[22m
-[2mdist/[22m[36massets/HomePage-B_bTIYWy.js                     [39m[1m[2m 18.52 kB[22m[1m[22m[2m │ gzip:   5.30 kB[22m
-[2mdist/[22m[36massets/WhatIfExplorerPage-CCHflaqL.js           [39m[1m[2m 22.72 kB[22m[1m[22m[2m │ gzip:   6.40 kB[22m
-[2mdist/[22m[36massets/ConsultationPage-tiJeicNe.js             [39m[1m[2m 26.11 kB[22m[1m[22m[2m │ gzip:   8.25 kB[22m
-[2mdist/[22m[36massets/LeadWorkflowPanels-C-w4OcB7.js           [39m[1m[2m 30.50 kB[22m[1m[22m[2m │ gzip:   8.44 kB[22m
-[2mdist/[22m[36massets/AdminRolesPermissionsPage-CunD1KmB.js    [39m[1m[2m 30.59 kB[22m[1m[22m[2m │ gzip:   8.37 kB[22m
-[2mdist/[22m[36massets/AdminEmployeesPage-c4b6uCiM.js           [39m[1m[2m 31.17 kB[22m[1m[22m[2m │ gzip:   8.20 kB[22m
-[2mdist/[22m[36massets/DashboardPage-DbQ1Teoy.js                [39m[1m[2m 32.73 kB[22m[1m[22m[2m │ gzip:   9.51 kB[22m
-[2mdist/[22m[36massets/AdminUsersPage-B2Bqr2tY.js               [39m[1m[2m 32.75 kB[22m[1m[22m[2m │ gzip:   8.85 kB[22m
-[2mdist/[22m[36massets/decisionSupportService-BiepIVw6.js       [39m[1m[2m 34.78 kB[22m[1m[22m[2m │ gzip:   8.63 kB[22m
-[2mdist/[22m[36massets/adminSimulationCoordinator-Cy-l92f4.js   [39m[1m[2m 52.45 kB[22m[1m[22m[2m │ gzip:  14.27 kB[22m
-[2mdist/[22m[36massets/index-Bq3hm05a.js                        [39m[1m[2m351.87 kB[22m[1m[22m[2m │ gzip: 105.52 kB[22m
-[32m✓ built in 5.72s[39m
-
-=== 1B. BACKEND PER-ROLE PERMISSION MATRIX (seed_canonical_catalogs.py) ===
-CANONICAL_ROLE_CATALOG (line 48): type=tuple, len=4
-CANONICAL_PERMISSION_CATALOG (line 76): type=tuple, len=27
-ROLE_PERMISSION_MATRIX (line 106): type=dict, len=4
-  ADMIN: count=14 -> ['analytics:campaign:read', 'analytics:dataset:import', 'analytics:funnel:read_anonymous', 'audit:log:read_all', 'audit:log:read_crm', 'crm:account:read_all', 'crm:admin:emergency_override', 'crm:lead:read_all', 'iam:employee:manage', 'iam:employee:read', 'iam:role:read', 'iam:user:manage', 'ml:model:execute', 'privacy:contact:anonymize']
-  SALES_MANAGER: count=16 -> ['analytics:campaign:read', 'analytics:funnel:read_anonymous', 'audit:log:read_crm', 'crm:account:assign', 'crm:account:read_all', 'crm:account:write', 'crm:activity:manage_all', 'crm:lead:assign', 'crm:lead:read_all', 'crm:lead:write_all', 'crm:pipeline:reopen_terminal', 'crm:pipeline:transition_fast_track', 'crm:pipeline:transition_standard', 'iam:employee:read', 'iam:role:read', 'ml:model:execute']
-  SALES_STAFF: count=7 -> ['crm:account:read_owned', 'crm:account:read_shared_masked', 'crm:account:write', 'crm:activity:manage_owned', 'crm:lead:read_owned', 'crm:lead:write_owned', 'crm:pipeline:transition_standard']
-  MARKETING_ANALYST: count=4 -> ['analytics:campaign:read', 'analytics:dataset:import', 'analytics:funnel:read_anonymous', 'ml:model:execute']
-  total_unique_in_map=27
