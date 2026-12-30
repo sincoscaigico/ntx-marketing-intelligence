@@ -35,9 +35,6 @@ const ServiceDirectoryCard: React.FC<{ service: PublicServiceListItem }> = ({ se
       <span className="home-service-category">
         {getPublicCategoryDisplayLabel(service.category)}
       </span>
-      {service.has_empirical_ml_dataset && (
-        <span className="home-service-ml-tag">Có dữ liệu ML thực nghiệm</span>
-      )}
     </div>
 
     <h3 className="home-service-title">{service.name}</h3>
@@ -72,7 +69,6 @@ export const ServicesPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<ApiClientError | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
-  const [mlOnly, setMlOnly] = useState<boolean>(false);
   const [reloadTick, setReloadTick] = useState<number>(0);
 
   const loadServices = useCallback(async (signal?: AbortSignal) => {
@@ -112,22 +108,14 @@ export const ServicesPage: React.FC = () => {
     return ["ALL", ...unique];
   }, [services]);
 
-  const mlSupportedCount = useMemo(
-    () => services.filter((item) => item.has_empirical_ml_dataset).length,
-    [services]
-  );
-
   const filteredServices = useMemo(() => {
     return services.filter((item) => {
       if (selectedCategory !== "ALL" && item.category !== selectedCategory) {
         return false;
       }
-      if (mlOnly && !item.has_empirical_ml_dataset) {
-        return false;
-      }
       return true;
     });
-  }, [services, selectedCategory, mlOnly]);
+  }, [services, selectedCategory]);
 
   const groupedServices = useMemo<ServiceCategoryGroup[]>(() => {
     const map = new Map<string, PublicServiceListItem[]>();
@@ -149,10 +137,9 @@ export const ServicesPage: React.FC = () => {
     }));
   }, [filteredServices]);
 
-  const isFiltered = selectedCategory !== "ALL" || mlOnly;
+  const isFiltered = selectedCategory !== "ALL";
   const resetFilters = () => {
     setSelectedCategory("ALL");
-    setMlOnly(false);
   };
 
   return (
@@ -210,17 +197,6 @@ export const ServicesPage: React.FC = () => {
                     </button>
                   ))}
                 </div>
-
-                {mlSupportedCount > 0 && (
-                  <button
-                    type="button"
-                    className="services-ml-toggle"
-                    aria-pressed={mlOnly}
-                    onClick={() => setMlOnly((prev) => !prev)}
-                  >
-                    <span>Có dữ liệu ML thực nghiệm ({mlSupportedCount})</span>
-                  </button>
-                )}
               </div>
 
               <span style={{ fontSize: "0.86rem", color: "var(--color-text-muted)" }}>
@@ -231,7 +207,7 @@ export const ServicesPage: React.FC = () => {
 
           {!loading && !error && (
             <div role="status" aria-live="polite" className="sr-only">
-              {selectedCategory === "ALL" && !mlOnly
+              {selectedCategory === "ALL"
                 ? `Đang hiển thị toàn bộ ${filteredServices.length} dịch vụ công khai.`
                 : `Đang hiển thị ${filteredServices.length} dịch vụ phù hợp với bộ lọc hiện tại.`}
             </div>
@@ -266,7 +242,7 @@ export const ServicesPage: React.FC = () => {
               title="Chưa có dịch vụ phù hợp"
               description={
                 isFiltered
-                  ? "Không có dịch vụ nào khớp đồng thời với nhóm danh mục và bộ lọc dữ liệu ML đang chọn."
+                  ? "Không có dịch vụ nào thuộc nhóm danh mục đang chọn."
                   : "Danh mục dịch vụ hiện chưa có dữ liệu hiển thị. Bạn có thể tải lại hoặc gửi yêu cầu tư vấn trực tiếp."
               }
               action={
@@ -323,11 +299,7 @@ export const ServicesPage: React.FC = () => {
               <div className="services-group-header">
                 <div>
                   <h2 id="services-filtered-heading" className="services-group-title">
-                    {selectedCategory === "ALL"
-                      ? "Dịch vụ có dữ liệu ML thực nghiệm"
-                      : mlOnly
-                        ? `${getPublicCategoryDisplayLabel(selectedCategory)} — Có dữ liệu ML thực nghiệm`
-                        : getPublicCategoryDisplayLabel(selectedCategory)}
+                    {getPublicCategoryDisplayLabel(selectedCategory)}
                   </h2>
                 </div>
                 <button type="button" className="btn btn-secondary btn-sm" onClick={resetFilters}>
@@ -348,7 +320,7 @@ export const ServicesPage: React.FC = () => {
             <div>
               <h2>Kết hợp đa giải pháp theo đúng mục tiêu tăng trưởng</h2>
               <p>
-                Các dịch vụ mang nhãn <strong>Có dữ liệu ML thực nghiệm</strong> cho phép doanh nghiệp phân tích hiệu suất lịch sử, dự báo doanh thu và mô phỏng kịch bản ngân sách trước khi giải ngân. Bạn có thể chọn nhiều giải pháp cùng lúc khi gửi yêu cầu tư vấn.
+                Các giải pháp của NTX giúp doanh nghiệp chuẩn hóa đo lường hiệu suất, dự báo kết quả chiến dịch và cân nhắc phương án ngân sách trước khi triển khai. Bạn có thể chọn nhiều giải pháp cùng lúc khi gửi yêu cầu tư vấn.
               </p>
             </div>
             <Link to="/lien-he" className="ntx-btn-amber">

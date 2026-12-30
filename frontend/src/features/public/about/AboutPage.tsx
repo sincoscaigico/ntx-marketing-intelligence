@@ -248,9 +248,6 @@ export const AboutPage: React.FC = () => {
                           className="about-capability-link"
                         >
                           <span>{service.name}</span>
-                          {service.has_empirical_ml_dataset && (
-                            <span className="home-service-ml-tag">Hỗ trợ ML</span>
-                          )}
                         </Link>
                       </li>
                     ))}

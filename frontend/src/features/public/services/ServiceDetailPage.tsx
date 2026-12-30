@@ -171,11 +171,6 @@ export const ServiceDetailPage: React.FC = () => {
             <span className="home-service-category">
               {getPublicCategoryDisplayLabel(service.category)}
             </span>
-            <span className={service.has_empirical_ml_dataset ? "home-service-ml-tag" : "badge badge-neutral"}>
-              {service.has_empirical_ml_dataset
-                ? "Hỗ trợ dữ liệu phân tích & dự báo ML"
-                : "Giải pháp tư vấn & triển khai chuyên sâu"}
-            </span>
           </div>
 
           <h1 id="service-detail-heading" className="pub-page-title">
@@ -262,10 +257,6 @@ export const ServiceDetailPage: React.FC = () => {
                   <dt>Thứ tự trong danh mục</dt>
                   <dd className="mono">#{service.display_order}</dd>
                 </div>
-                <div className="detail-spec-row">
-                  <dt>Dữ liệu ML thực nghiệm</dt>
-                  <dd>{service.has_empirical_ml_dataset ? "Có liên kết dữ liệu thực nghiệm" : "Không áp dụng mô hình ML riêng"}</dd>
-                </div>
               </dl>
             </section>
 
@@ -313,9 +304,6 @@ export const ServiceDetailPage: React.FC = () => {
                     <span className="home-service-category">
                       {getPublicCategoryDisplayLabel(item.category)}
                     </span>
-                    {item.has_empirical_ml_dataset && (
-                      <span className="home-service-ml-tag">Có dữ liệu ML</span>
-                    )}
                   </div>
                   <h3 className="home-service-title">{item.name}</h3>
                   <p className="home-service-desc">{item.description}</p>
