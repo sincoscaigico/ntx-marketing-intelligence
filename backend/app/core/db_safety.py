@@ -34,9 +34,7 @@ from app.core.config import (
     validate_runtime_database_url,
 )
 
-# =============================================================================
 # 1. Database Environment Classification
-# =============================================================================
 
 
 class DatabaseEnvironmentClass(str, Enum):
@@ -152,9 +150,7 @@ class DestructiveTestAuthorization:
     connected_identity: ConnectionIdentity
 
 
-# =============================================================================
 # 2. URL Redaction & Environment Classification Helpers
-# =============================================================================
 
 
 def redact_database_url(raw_url: str | None) -> str:
@@ -238,9 +234,7 @@ def classify_database_environment(
     return inferred
 
 
-# =============================================================================
 # 3. Strict Fail-Closed Destructive PostgreSQL Authorization Guard
-# =============================================================================
 
 
 def is_destructive_pg_tests_enabled(env: Mapping[str, str] | None = None) -> bool:

@@ -1,92 +1,69 @@
-# NTX — Marketing Intelligence Platform
+# Nền tảng Trí tuệ Tiếp thị NTX (Marketing Intelligence Platform)
 
-Nền tảng tích hợp **Phân tích dữ liệu Marketing, Dự báo hiệu quả chiến dịch bằng Học máy (ML/XAI), Hỗ trợ ra quyết định (What-If) và Quản lý khách hàng nội bộ (CRM + RBAC)**.
+Đồ án ngành Khoa học Máy tính — Trường Đại học Mở TP. Hồ Chí Minh.  
+Hệ thống tích hợp phân tích hiệu suất chiến dịch quảng cáo, dự báo lượt chuyển đổi (Conversions) và ROAS bằng hồi quy Ridge có giải thích, mô phỏng kịch bản ngân sách (What-If) và phân hệ quản lý khách hàng CRM B2B theo phân quyền RBAC.
 
----
+## Cấu trúc thư mục
 
-## 1. Cấu trúc thư mục dự án
+- `backend/`: REST API (FastAPI, SQLAlchemy 2, Alembic 33 bảng, PostgreSQL 16 / SQLite demo) và mô-đun học máy (scikit-learn).
+  - `backend/app/`: mã nguồn API, dịch vụ nghiệp vụ, mô hình dữ liệu và bảo mật JWT/RBAC.
+  - `backend/alembic/`: chuỗi migration cơ sở dữ liệu `0001`–`0005`.
+  - `backend/artifacts/ml/`: các mô hình Ridge `v2.0.0` đã huấn luyện và siêu dữ liệu đánh giá.
+- `frontend/`: Giao diện web React 18, TypeScript 5, Vite 5 (website công khai và khu vực nội bộ theo 4 vai trò).
+- `data/raw/`: Tệp dữ liệu thực nghiệm `Coffeeshop_Personalization_Campaign_Data.csv` (1.872 dòng, 36 cấu hình × 52 tuần).
+- `ml/`: Kịch bản huấn luyện (`train_production_models.py`) và đối chiếu chỉ số (`validate_metrics.py`).
+- `tests/`: Bộ kiểm thử đơn vị và `tests/verification/` (kịch bản + nhật ký kiểm thử đối chiếu với Bảng 15 báo cáo).
 
-```text
-marketing-intelligence-platform/
-├── backend/              # FastAPI, SQLAlchemy, Alembic migrations, ML inference & artifacts
-├── frontend/             # React 18 + TypeScript + Vite (Public Website + Internal Portal)
-├── ml/                   # Script kiểm định dữ liệu và huấn luyện mô hình ngoại tuyến
-├── data/                 # Dữ liệu chiến dịch gốc (chỉ đọc) và dữ liệu đã chuẩn hóa
-├── tests/                # Bộ kiểm thử tự động Backend (pytest)
-├── docs/                 # Tài liệu kỹ thuật chuẩn (kiến trúc, ML, CRM/RBAC, vận hành)
-├── docker-compose.yml    # Triển khai PostgreSQL 16 + Backend + Frontend
-├── Dockerfile            # Đóng gói dịch vụ Backend
-└── pytest.ini            # Cấu hình kiểm thử tự động
+## Hướng dẫn cài đặt và chạy thử
+
+### 1. Backend (FastAPI)
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+pip install -r backend/requirements.txt
 ```
 
----
+Sao chép `.env.example` thành `.env` và điền thông số kết nối PostgreSQL 16 (hoặc dùng SQLite cục bộ để chạy thử nhanh):
 
-## 2. Kiến trúc chức năng chính
-
-1. **Website công khai (`GUEST`):** Trang chủ, Giới thiệu, Danh mục 9 dịch vụ, Dự án, Liên hệ chung và Biểu mẫu yêu cầu tư vấn B2B (tự động tạo hồ sơ `Account`, `Contact`, `Lead` và bản ghi tư vấn trong CRM).
-2. **Quản lý khách hàng nội bộ — CRM (`SALES_STAFF`, `SALES_MANAGER`, `ADMIN`):**
-   - Quản lý `Account` & `Contact` (CRUD đầy đủ, che thông tin 2 tầng theo vai trò).
-   - Quản lý `Lead` theo quy trình bán hàng 8 bước, chấm điểm ưu tiên (`0–100`) và cảnh báo quá hạn chăm sóc (`SLA`).
-   - Ghi nhận tương tác, lịch chăm sóc (`Follow-ups`), lịch hẹn (`Appointments`), phân công phụ trách và xử lý liên hệ chung.
-3. **Phân tích chiến dịch & Dự báo ML/XAI (`MARKETING_ANALYST`, `SALES_MANAGER`, `ADMIN`):**
-   - Phân tích KPI, EDA đa chiều trên 36 cấu hình × 52 tuần (`1.872` quan sát, tách biệt hoàn toàn PII) và phễu chuyển đổi ẩn danh.
-   - Nhập và chuẩn hóa bộ dữ liệu CSV kèm theo dõi nguồn gốc (`lineage`).
-   - Dự báo `Conversions` & `ROAS` bằng hồi quy **Ridge `v2.0.0`** (2 chế độ `Config Estimation` và `Forecast t+1`), giải thích bằng quy gán hệ số tuyến tính và **Permutation Importance** (tắt khoảng Split Conformal ở runtime).
-4. **Hỗ trợ ra quyết định (`What-If & Advisor`):**
-   - Mô phỏng kịch bản ngân sách có điều kiện, tự động đề xuất 2 phương án cấu hình tốt hơn, so sánh song song kịch bản, tính điểm hòa vốn, cảnh báo ngoại suy ngoài dải lịch sử (`$81.64–$446.18/tuần`) và tổng hợp `Gợi ý & diễn giải` tất định.
-5. **Quản trị & Kiểm toán (`ADMIN`, `SALES_MANAGER`):**
-   - Phân quyền phẳng RBAC gồm 4 vai trò nội bộ (`ADMIN`, `SALES_MANAGER`, `SALES_STAFF`, `MARKETING_ANALYST`) với `27` mã quyền nguyên tử và nhật ký kiểm toán (`Audit Logs`).
-
----
-
-## 3. Hướng dẫn cài đặt và chạy cục bộ
-
-### Yêu cầu môi trường
-- Python `3.11+` (khuyến nghị dùng môi trường ảo `.venv` tại thư mục gốc)
-- Node.js `20+` & `npm`
-- Docker Desktop (nếu chạy cụm PostgreSQL 16)
-
-### Chạy Backend (FastAPI)
 ```powershell
-# Khởi tạo nhanh CSDL demo cô lập (xem thêm chi tiết Docker/PostgreSQL ở docs/DEMO_RUNBOOK.md)
+# Chạy thử nhanh với SQLite cục bộ (tự khởi tạo dữ liệu mẫu)
 $env:DATABASE_URL="sqlite:///./backend/local_demo.db"
-$env:MIP_JWT_SECRET_KEY="demo-local-session-secret-change-in-production-32chars"
+$env:MIP_JWT_SECRET_KEY="local-demo-secret-key-at-least-32-chars"
 $env:MIP_APP_ENV="development"
 $env:MIP_REQUIRE_POSTGRESQL="0"
-.\.venv\Scripts\python.exe backend/scripts/prepare_demo_database.py --database backend/local_demo.db
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+python backend/scripts/prepare_demo_database.py
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8001
 ```
-- Health check: `http://127.0.0.1:8000/health`
-- Swagger API Docs: `http://127.0.0.1:8000/docs`
 
-### Chạy Frontend (React + Vite)
-```powershell
-Set-Location frontend
+### 2. Frontend (React + Vite)
+
+```bash
+cd frontend
 npm install
-npm run dev -- --host localhost --port 5173
-```
-- Giao diện web: `http://localhost:5173`
-
-### Kiểm thử & biên dịch
-```powershell
-# Kiểm thử ngoại tuyến Frontend & biên dịch sản xuất
-Set-Location frontend
-node tests/ac02-u1-auth-offline.test.mjs
-node tests/ac02-u4-contracts-offline.test.mjs
-node tests/ac02-ml-offline.test.mjs
-node tests/verify_phase3g3d.mjs
-npm run build
+# Trỏ API về cổng backend (mặc định 8000 hoặc 8001)
+npm run dev
 ```
 
----
+Mở trình duyệt tại `http://localhost:5173`.
 
-## 4. Danh mục tài liệu kỹ thuật
+### 3. Tài khoản trình diễn nội bộ (môi trường demo)
 
-Toàn bộ tài liệu dự án được tổ chức gọn tại thư mục [`docs/`](docs/README.md):
+- Chuyên viên Phân tích (`MARKETING_ANALYST`): `analyst@mip.vn`
+- Trưởng phòng Kinh doanh (`SALES_MANAGER`): `manager@mip.vn`
+- Nhân viên Kinh doanh (`SALES_STAFF`): `sales1@mip.vn`, `sales2@mip.vn`
+- Quản trị viên (`ADMIN`): `admin@mip.vn`
 
-- **Hướng dẫn trình diễn hệ thống:** [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md)
-- **Hệ thống thiết kế giao diện (Design System):** [DESIGN.md](DESIGN.md)
-- **Kiến trúc & Thiết kế:** [docs/architecture/](docs/README.md#1-kiến-trúc--thiết-kế-docsarchitecture)
-- **Phân tích, ML & Hỗ trợ quyết định:** [docs/analytics_ml/](docs/README.md#2-dữ-liệu-ml--hỗ-trợ-quyết-định-docsanalytics_ml)
-- **CRM, RBAC & Giao diện:** [docs/product_crm/](docs/README.md#3-crm-phân-quyền--không-gian-làm-việc-docsproduct_crm)
-- **Cài đặt, Sử dụng & Kiểm thử:** [docs/operations/](docs/README.md#4-vận-hành-cài-đặt--kiểm-thử-docsoperations)
+*(Mật khẩu khởi tạo xem trong `backend/scripts/prepare_demo_database.py`.)*
+
+## Chạy kiểm thử
+
+Chi tiết các lệnh kiểm thử tự động và tệp nhật ký đối chiếu xem tại [`tests/verification/README.md`](tests/verification/README.md):
+
+```bash
+python tests/verification/test_blite_offline.py
+node tests/verification/verify_crm_crud_offline.mjs
+python tests/verification/verify_e2e_api_wo6.py
+python tests/verification/verify_e2e_new_features.py
+```

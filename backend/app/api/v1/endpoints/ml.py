@@ -36,7 +36,7 @@ router = APIRouter(
 )
 @router.get(
     "/metadata",
-    summary="Alias Baseline Section 9 cho thông tin mô hình ML",
+    summary="Alias cho thông tin mô hình ML",
     dependencies=[MARKETING_INTELLIGENCE_GUARD],
 )
 def get_ml_models(db: Session = Depends(get_db)):
@@ -102,16 +102,16 @@ def get_ml_diagnostics(db: Session = Depends(get_db)):
 
 @router.get(
     "/benchmarks",
-    summary="M5.3 Machine Learning Benchmarking & Model Selection (temporarily disabled)",
+    summary="So sánh mở rộng các mô hình ML (đang khóa tạm thời)",
 )
 @router.get(
     "/benchmark",
-    summary="Alias cho M5.3 Machine Learning Benchmarking & Model Selection (temporarily disabled)",
+    summary="Alias cho So sánh mở rộng các mô hình ML (đang khóa tạm thời)",
 )
 def get_ml_benchmarks():
     # Authoritative fail-closed lock: zero DB session, zero deny-audit commit, zero artifact writes.
     # Re-enabling requires restoring MARKETING_INTELLIGENCE_GUARD, db: Session = Depends(get_db),
-    # and assert_owned_database(db) before calling run_m5_3_model_benchmark_suite.
+    # and assert_owned_database(db) before re-enabling benchmark endpoint.
     if ML_BENCHMARKS_BACKEND_LOCKED or True:
         return JSONResponse(
             status_code=503,
@@ -126,12 +126,12 @@ def get_ml_benchmarks():
 
 @router.get(
     "/explainability",
-    summary="M5.4 Explainable AI, Feature Importance, Permutation Importance, Interpretation Safety & Split Conformal Assessment",
+    summary="Giải thích mô hình (Permutation Importance) và chẩn đoán bất định Split Conformal",
     dependencies=[MARKETING_INTELLIGENCE_GUARD],
 )
 @router.get(
     "/explain",
-    summary="Alias cho M5.4 Explainable AI & Split Conformal Reliability Assessment",
+    summary="Alias giải thích mô hình và chẩn đoán Split Conformal",
     dependencies=[MARKETING_INTELLIGENCE_GUARD],
 )
 def get_ml_explainability(db: Session = Depends(get_db)):
@@ -162,7 +162,7 @@ def get_ml_explainability(db: Session = Depends(get_db)):
 @router.post(
     "/predict",
     response_model=CampaignPredictionResponse,
-    summary="Alias Baseline Section 9 cho dự đoán Conversions và ROAS",
+    summary="Alias cho dự đoán Conversions và ROAS",
     dependencies=[MARKETING_INTELLIGENCE_GUARD],
 )
 def run_ml_prediction(
