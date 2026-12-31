@@ -12,7 +12,7 @@ Hệ thống tích hợp phân tích hiệu suất chiến dịch quảng cáo, 
   - `backend/scripts/`: kịch bản khởi tạo CSDL demo (`prepare_demo_database.py`), nạp dữ liệu mẫu và sao lưu/khôi phục PostgreSQL.
 - `frontend/`: Giao diện web React 18, TypeScript 5, Vite 5 (website công khai và khu vực nội bộ theo 4 vai trò).
 - `data/raw/`: Tệp dữ liệu thực nghiệm `Coffeeshop_Personalization_Campaign_Data.csv` (1.872 dòng, 36 cấu hình × 52 tuần, chuẩn xuống dòng LF, SHA-256: `9b0bc4b5f074255c51fb71943662c0eca9d42580d3b42c66faaa9effd3b0031f`).
-- `ml/`: Kịch bản huấn luyện (`train_production_models.py`) và đối chiếu chỉ số (`validate_metrics.py`).
+- `ml/`: Kịch bản huấn luyện (`train_production_models.py`), đối chiếu chỉ số (`validate_metrics.py`) và tái lập thực nghiệm mở rộng Bảng 4.5 / OLS / kiểm định thống kê (`run_extended_experiments.py`).
 - `tests/`: Bộ kiểm thử đơn vị (`pytest`) và `tests/verification/` (kịch bản + 5 nhật ký kiểm thử `01`–`05` đối chiếu với **Bảng 4.9** báo cáo).
 
 ## Hướng dẫn cài đặt và chạy thử
@@ -72,8 +72,9 @@ Mở trình duyệt tại `http://localhost:5173` (hoặc `http://127.0.0.1:5173
 ## Chạy kiểm thử
 
 ```powershell
-# 1. Đối chiếu số liệu trực tiếp từ tệp CSV gốc
+# 1. Đối chiếu số liệu CSV gốc & tái lập thực nghiệm mở rộng (Bảng 4.5, Factorial/Retargeting OLS, Bootstrap/t-test)
 python ml/validate_metrics.py
+python ml/run_extended_experiments.py
 
 # 2. Kiểm thử lõi ngoại tuyến Backend + Frontend (10/10) và hợp đồng CRM/RBAC (2/2)
 python tests/verification/test_blite_offline.py

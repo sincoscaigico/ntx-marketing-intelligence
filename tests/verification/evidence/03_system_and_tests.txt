@@ -1,4 +1,4 @@
-RUN_AT: 2026-12-31T10:47:29+07:00 | BRANCH: final-submission | COMMIT: 1da0f03 | SUITE: system_rbac_routes_and_frontend_tests
+RUN_AT: 2026-12-31T11:59:58+07:00 | BRANCH: final-submission | COMMIT: def991a | SUITE: system_rbac_routes_and_frontend_tests
 === 1. RBAC & FASTAPI ROUTE COUNT AUDIT (DIRECT FROM SOURCE) ===
 CANONICAL_ROLES count=4: ['ADMIN', 'SALES_MANAGER', 'SALES_STAFF', 'MARKETING_ANALYST']
 CANONICAL_PERMISSIONS count=27
@@ -77,7 +77,7 @@ computing gzip size...
 [2mdist/[22m[36massets/LeadWorkflowPanels-BMh3Q4uU.js           [39m[1m[2m 49.07 kB[22m[1m[22m[2m │ gzip:  12.19 kB[22m
 [2mdist/[22m[36massets/adminSimulationCoordinator-CwR8XIMB.js   [39m[1m[2m 52.45 kB[22m[1m[22m[2m │ gzip:  14.27 kB[22m
 [2mdist/[22m[36massets/index-awmUP8zd.js                        [39m[1m[2m369.87 kB[22m[1m[22m[2m │ gzip: 109.36 kB[22m
-[32m✓ built in 3.66s[39m
+[32m✓ built in 3.99s[39m
 
 --- ac02-u1-auth-offline.test.mjs (EXIT=0) ---
 [PASS] U1-01-EPOCH-ACCOUNT-SWITCH-AND-STALE-CALLBACKS: Monotonic sessionEpoch discards stale GET/refresh/me callbacks across logout and account switch
@@ -89,7 +89,7 @@ computing gzip size...
 [PASS] U1-07-AMBIGUOUS-REFRESH-THEN-ME-200-THEN-PROTECTED-401: Ambiguous refresh failure followed by /auth/me 200 and protected GET 401 keeps total /auth/refresh calls at 1
 
 AC02 Unit 1 Offline Summary: 7/7 passed, 0 failed.
-✔ tests\ac02-u1-auth-offline.test.mjs (226.3838ms)
+✔ tests\ac02-u1-auth-offline.test.mjs (283.6592ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -97,7 +97,7 @@ AC02 Unit 1 Offline Summary: 7/7 passed, 0 failed.
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 236.7463
+ℹ duration_ms 302.827
 
 --- ac02-u4-contracts-offline.test.mjs (EXIT=0) ---
 [PASS] U4-01-VALID-ZERO-NULL-EMPTY-PAGINATION: Preserves valid 0, nullable KPIs, empty collections, pagination, and lead needs data:null
@@ -109,7 +109,7 @@ AC02 Unit 1 Offline Summary: 7/7 passed, 0 failed.
 
 AC02 Wave 4A Offline Summary: 6/6 passed, 0 failed.
 Forbidden network fetch() calls observed: 0
-✔ tests\ac02-u4-contracts-offline.test.mjs (768.4051ms)
+✔ tests\ac02-u4-contracts-offline.test.mjs (951.2599ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -117,7 +117,7 @@ Forbidden network fetch() calls observed: 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 784.2033
+ℹ duration_ms 975.4413
 
 --- ac02-ml-offline.test.mjs (EXIT=0) ---
 [PASS] T01-LAG-ALL6-INVALID: All 6 lag_inputs reject blank, whitespace, invalid strings, non-finite, negative, negative underflow, and signed-zero before transport
@@ -129,7 +129,7 @@ Forbidden network fetch() calls observed: 0
 
 AC02 Offline Verification Summary: 6/6 test cases passed, 0 failed.
 Forbidden network fetch() calls observed: 0
-✔ tests\ac02-ml-offline.test.mjs (643.6438ms)
+✔ tests\ac02-ml-offline.test.mjs (894.0768ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -137,7 +137,7 @@ Forbidden network fetch() calls observed: 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 655.5116
+ℹ duration_ms 913.5783
 
 --- verify_phase3g3d.mjs (EXIT=0) ---
 [PASS] F01-1: TOCTOU race on User.createUser fails closed (403) with zero state mutation
