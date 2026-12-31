@@ -55,7 +55,7 @@ Mở trình duyệt tại `http://localhost:5173`.
 - Nhân viên Kinh doanh (`SALES_STAFF`): `sales1@mip.vn`, `sales2@mip.vn`
 - Quản trị viên (`ADMIN`): `admin@mip.vn`
 
-*(Mật khẩu khởi tạo xem trong `backend/scripts/prepare_demo_database.py`.)*
+*(Mật khẩu trình diễn mặc định trong môi trường `development`: `Mip@2026`, khai báo tại `backend/app/services/crm_service.py`.)*
 
 ## Chạy kiểm thử
 

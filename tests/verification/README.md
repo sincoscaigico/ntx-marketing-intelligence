@@ -17,8 +17,8 @@ Mọi tệp nhật ký dưới đây là đầu ra nguyên văn từ lệnh ch�
 
 | Tệp nhật ký | Nội dung thực tế | Môi trường ghi nhận |
 |---|---|---|
-| `evidence/01_offline_backend_frontend_10_tests_log.txt` | Kết quả **10/10 PASS** (`EXIT=0`) từ `test_blite_offline.py` | Ngoại tuyến, nhánh `final-submission` (30/12/2026) |
-| `evidence/02_crm_crud_offline_2_tests_log.txt` | Kết quả **2/2 PASS** (`EXIT=0`) từ `verify_crm_crud_offline.mjs` | Ngoại tuyến, nhánh `final-submission` (30/12/2026) |
-| `evidence/03_system_and_tests.txt` | Kiểm toán RBAC (4 vai trò / 27 mã quyền), tổng số FastAPI endpoint trên mã nguồn hiện hành, và kết quả `tsc` / `vite build` / 4 bộ test Frontend (`7/7` auth, `6/6` contracts, `6/6` `ac02-ml`, `35/35` quản trị RBAC mô phỏng) | Ngoại tuyến, nhánh `final-submission` (30/12/2026) |
-| `evidence/04_api_wo6_40_e2e_log.txt` | Kết quả **40/40 PASS** (`EXIT=0`) từ `verify_e2e_api_wo6.py` | FastAPI + SQLite cô lập (cùng lược đồ 33 bảng Alembic `0001`–`0005` của PostgreSQL 16), nhánh `final-submission` (30/12/2026) |
-| `evidence/05_api_crm_rbac_14_e2e_log.txt` | Kết quả **14/14 PASS** (`EXIT=0`) từ `verify_e2e_new_features.py` | FastAPI + SQLite cô lập (cùng lược đồ 33 bảng Alembic `0001`–`0005` của PostgreSQL 16), nhánh `final-submission` (30/12/2026) |
+| `evidence/01_offline_backend_frontend_10_tests_log.txt` | Kết quả **10/10 PASS** (`EXIT=0`) từ `test_blite_offline.py` | Ngoại tuyến, nhánh `final-submission` (31/12/2026) |
+| `evidence/02_crm_crud_offline_2_tests_log.txt` | Kết quả **2/2 PASS** (`EXIT=0`) từ `verify_crm_crud_offline.mjs` | Ngoại tuyến, nhánh `final-submission` (31/12/2026) |
+| `evidence/03_system_and_tests.txt` | Kiểm toán RBAC (4 vai trò / 27 mã quyền), tổng số FastAPI endpoint trên mã nguồn hiện hành, và kết quả `tsc` / `vite build` / 4 bộ test Frontend (`7/7` auth, `6/6` contracts, `6/6` `ac02-ml`, `35/35` quản trị RBAC mô phỏng) | Ngoại tuyến, nhánh `final-submission` (31/12/2026) |
+| `evidence/04_api_wo6_40_e2e_log.txt` | Kết quả **40/40 PASS** (`EXIT=0`) từ `verify_e2e_api_wo6.py` | FastAPI + SQLite cô lập (cùng lược đồ 33 bảng Alembic `0001`–`0005` của PostgreSQL 16), nhánh `final-submission` (31/12/2026) |
+| `evidence/05_api_crm_rbac_14_e2e_log.txt` | Kết quả **14/14 PASS** (`EXIT=0`) từ `verify_e2e_new_features.py` | FastAPI + SQLite cô lập (cùng lược đồ 33 bảng Alembic `0001`–`0005` của PostgreSQL 16), nhánh `final-submission` (31/12/2026) |
