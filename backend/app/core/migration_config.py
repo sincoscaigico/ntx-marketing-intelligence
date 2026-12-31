@@ -1,4 +1,4 @@
-"""Fail-Closed Alembic Migration Database URL Resolver & Safety Guard (M6.3E-3D).
+"""Fail-Closed Alembic Migration Database URL Resolver & Safety Guard.
 
 Provides an isolated, database-connectivity-free helper for resolving and
 validating migration database targets from:
@@ -6,7 +6,7 @@ validating migration database targets from:
   - `MIP_MIGRATION_DATABASE_URL_FILE`
 
 Security & Safety Guarantees:
-1. Reuses M6.3E-2 `resolve_secret_value()` conflict and file-validation semantics
+1. Reuses 2 `resolve_secret_value()` conflict and file-validation semantics
    (fail closed if both direct and file sources are set, or if a secret file is
    missing, non-regular, unreadable, invalid UTF-8, or empty/whitespace-only).
 2. Never falls back to `alembic.ini`'s `sqlalchemy.url` when an explicit
@@ -206,7 +206,7 @@ def _is_placeholder_password(password: str | None) -> bool:
 def _read_secret_from_mapping(
     env_map: Mapping[str, str],
 ) -> tuple[str | None, str | None]:
-    """Read migration URL from explicit mapping or os.environ via M6.3E-2 rules.
+    """Read migration URL from explicit mapping or os.environ via 2 rules.
 
     Returns `(raw_url, source)` where `source` is `"env"`, `"file"`, or `None`.
     Never includes secret values or host file paths in error messages.
@@ -216,7 +216,7 @@ def _read_secret_from_mapping(
         raw_file = os.environ.get(ENV_MIGRATION_DATABASE_URL_FILE)
         has_direct = bool(isinstance(raw_direct, str) and raw_direct.strip())
         has_file = bool(isinstance(raw_file, str) and raw_file.strip())
-        # Delegate to shared M6.3E-2 helper so conflict & file validation semantics are identical.
+        # Delegate to shared 2 helper so conflict & file validation semantics are identical.
         resolved = resolve_secret_value(
             ENV_MIGRATION_DATABASE_URL,
             ENV_MIGRATION_DATABASE_URL_FILE,

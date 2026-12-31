@@ -159,7 +159,7 @@ def create_app(
     async def standardized_http_exception_handler(
         request: Request, exc: StarletteHTTPException
     ) -> JSONResponse:
-        """Preserve FastAPI `detail` while emitting unified M6.1B `code`, `message`, and `request_id`."""
+        """Preserve FastAPI `detail` while emitting unified `code`, `message`, and `request_id`."""
         request_id = (
             getattr(request.state, "request_id", None)
             or get_request_id()
@@ -354,7 +354,7 @@ def create_app(
 
     @fastapi_app.get("/metrics", include_in_schema=False)
     def metrics_endpoint(request: Request) -> Response:
-        """Fail-closed process-local Prometheus metrics endpoint (M6.3E-1 Lite)."""
+        """Fail-closed process-local Prometheus metrics endpoint."""
         if not effective_metrics_enabled:
             raise StarletteHTTPException(status_code=404, detail="Not Found")
 

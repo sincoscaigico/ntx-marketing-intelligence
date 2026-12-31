@@ -479,7 +479,7 @@ def claim_public_intake_idempotency(
         db.flush()
         return existing_claim
 
-    # Rolling-upgrade compatibility: inspect legacy fingerprint column if no M6.1C claim row exists
+    # Rolling-upgrade compatibility: inspect legacy fingerprint column if no claim row exists
     if legacy_model is not None and legacy_fingerprint:
         if is_explicit:
             legacy_hit = db.scalar(

@@ -654,7 +654,7 @@ def verify_active_model_registry(
 ) -> dict[str, Any]:
     """Verify on-disk model version, artifact SHA-256, and dataset lineage against PostgreSQL `model_runs`.
 
-    M5 Supplement C — Model Governance:
+    Model Governance:
     - Never uses an inactive model (`is_active_runtime = FALSE`) for live inference.
     - Never auto-switches active model or triggers retraining.
     - Fails closed with `MLArtifactIntegrityError` (HTTP 503) on any mismatch when `model_runs` is populated.
@@ -947,7 +947,7 @@ def load_ml_bundle(
 ) -> dict[str, Any]:
     """Verify artifact SHA256, version, schema, and PostgreSQL model registry BEFORE loading bundle.
 
-    Remediation for ML-02 & ML-03 + M5 Supplement C:
+    Model governance:
     - Never auto-trains when files are missing.
     - Refuses to call `joblib.load` if SHA256, metadata, or PostgreSQL `model_runs` verification fails.
     """

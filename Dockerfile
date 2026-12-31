@@ -1,7 +1,6 @@
 # =============================================================================
 # Marketing Intelligence Platform (MIP) — Hardened Multi-Stage Backend Image
-# M6.3E-3B:
-#   - Build context: repository root (filtered by root .dockerignore).
+# #   - Build context: repository root (filtered by root .dockerignore).
 #   - Dependencies: installed strictly from hash-verified backend/requirements.lock.
 #   - Runtime: non-root user `mip` (UID 10001, GID 10001), zero baked secrets,
 #     zero baked databases/datasets/experiment caches, read-only ML v1/v2 bundles,

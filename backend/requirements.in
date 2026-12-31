@@ -1,6 +1,6 @@
 # =============================================================================
 # Marketing Intelligence Platform (MIP) — Production Runtime Dependency Input
-# M6.3E-3A: Derived from backend/requirements.txt (test-only pytest & httpx
+# Derived from backend/requirements.txt (test-only pytest & httpx
 # excluded after verifying zero runtime imports in backend/app & backend/scripts).
 # Compile with:
 #   uv pip compile backend/requirements.in \

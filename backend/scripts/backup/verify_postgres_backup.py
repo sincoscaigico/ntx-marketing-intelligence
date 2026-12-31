@@ -1,4 +1,4 @@
-"""PostgreSQL Custom-Format Backup Integrity Verifier (M6.3C).
+"""PostgreSQL Custom-Format Backup Integrity Verifier.
 
 Performs strictly read-only verification of a backup pair (`<id>.dump` + `<id>.manifest.json`):
 1. Rejects symlink/reparse-point paths.

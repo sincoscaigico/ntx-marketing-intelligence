@@ -1,4 +1,4 @@
-"""Database Environment Classification & Fail-Closed Destructive Test Safety Guard (M6.3A).
+"""Database Environment Classification & Fail-Closed Destructive Test Safety Guard.
 
 Provides defense-in-depth protection so that destructive PostgreSQL operations
 (such as `DROP SCHEMA public CASCADE`) cannot execute against runtime, shared

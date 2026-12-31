@@ -1,4 +1,4 @@
-"""Fail-Closed Safety Guards for PostgreSQL Backup & Restore Operations (M6.3C).
+"""Fail-Closed Safety Guards for PostgreSQL Backup & Restore Operations.
 
 Enforces:
 1. Zero implicit database URL resolution (never auto-reads DATABASE_URL or MIP_TEST_*).

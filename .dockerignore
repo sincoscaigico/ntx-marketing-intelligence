@@ -1,6 +1,6 @@
 # =============================================================================
 # Marketing Intelligence Platform (MIP) — Conservative Root .dockerignore
-# M6.3E-3A: Protects Docker build context from secrets, databases, datasets,
+# Protects Docker build context from secrets, databases, datasets,
 # virtual environments, experiment caches, tests, docs, and legacy frontend.
 # Future Dockerfile must use selective COPY of verified backend runtime files
 # (including production ML v2.0.0 artifacts under backend/artifacts/ml/).

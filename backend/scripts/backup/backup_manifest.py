@@ -1,4 +1,4 @@
-"""Deterministic Backup Manifest Schema, SHA-256 Checksum & Secret-Free Validator (M6.3C).
+"""Deterministic Backup Manifest Schema, SHA-256 Checksum & Secret-Free Validator.
 
 Every custom-format PostgreSQL backup (`pg_dump -Fc`) is paired with a JSON manifest
 containing provenance, Alembic revision, SHA-256 checksum, tool/server versions, and

@@ -1,5 +1,5 @@
 # =============================================================================
-# Marketing Intelligence Platform (MIP) — Docker Compose Manifest (M6.3E-3C/3D)
+# Marketing Intelligence Platform (MIP) — Docker Compose Manifest (3C/3D)
 #
 # Safety & Operational Contract:
 # - Always invoke with an explicit environment file and isolated project name:
@@ -43,7 +43,7 @@ services:
       start_period: 15s
 
   mip-migrate:
-    # Opt-in one-shot migration runner (M6.3E-3D): NEVER starts during default
+    # Opt-in one-shot migration runner: NEVER starts during default
     # `docker compose up` or `--profile application`. Invoke explicitly ONLY
     # after DBA role (`mip_migration_owner`, `mip_app_user`) and `mip_platform`
     # database provisioning have been completed via an approved procedure:
@@ -84,7 +84,7 @@ services:
 
   mip-backend:
     # Opt-in profile: enable `--profile application` ONLY after authorized
-    # database role provisioning and Alembic head migration (M6.3E-3D+).
+    # database role provisioning and Alembic head migration (3D+).
     profiles:
       - application
     build:
@@ -136,7 +136,7 @@ services:
       # certs + MIP_DB_SSLMODE=verify-full + MIP_DB_REQUIRE_TLS=true.
       MIP_DB_SSLMODE: ${MIP_DB_SSLMODE:-prefer}
       MIP_DB_REQUIRE_TLS: ${MIP_DB_REQUIRE_TLS:-false}
-      # M6.3E-2 file-backed secret paths (never mount .env into the container).
+      # 2 file-backed secret paths (never mount .env into the container).
       DATABASE_URL_FILE: /run/secrets/mip_database_url
       MIP_JWT_SECRET_KEY_FILE: /run/secrets/mip_jwt_secret_key
       MIP_INTAKE_HMAC_SECRET_FILE: /run/secrets/mip_intake_hmac_secret

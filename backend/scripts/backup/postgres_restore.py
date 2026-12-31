@@ -1,4 +1,4 @@
-"""Fail-Closed PostgreSQL Backup Restore Script (`pg_restore`) (M6.3C).
+"""Fail-Closed PostgreSQL Backup Restore Script (`pg_restore`).
 
 Design guarantees:
 1. Refuses ANY restore into protected, runtime, shared, or incident databases.

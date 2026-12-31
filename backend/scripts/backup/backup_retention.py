@@ -1,4 +1,4 @@
-"""Dry-Run-Only PostgreSQL Backup Retention Analyzer (M6.3C Stage A).
+"""Dry-Run-Only PostgreSQL Backup Retention Analyzer.
 
 STRICT STAGE A SAFETY RULE:
 This module NEVER deletes files. Calling `analyze_backup_retention(..., dry_run=False)`
@@ -83,7 +83,7 @@ def analyze_backup_retention(
     """Inspect a backup directory and produce a dry-run retention plan without deleting any files."""
     if not dry_run:
         raise BackupSafetyError(
-            "SAFETY GUARD BLOCKED (M6.3C Stage A): Live deletion is disabled. "
+            "SAFETY GUARD BLOCKED: Live deletion is disabled. "
             "Retention analysis supports dry-run mode only until retention policy and "
             "live pruning approval are explicitly granted."
         )

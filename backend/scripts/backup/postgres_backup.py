@@ -1,4 +1,4 @@
-"""Fail-Closed PostgreSQL Logical Backup Script (`pg_dump -Fc`) (M6.3C).
+"""Fail-Closed PostgreSQL Logical Backup Script (`pg_dump -Fc`).
 
 Design guarantees:
 1. ZERO implicit database URL fallback (caller must pass explicit source URL + expected identity).
